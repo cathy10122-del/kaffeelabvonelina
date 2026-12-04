@@ -1,0 +1,3923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaffee Lab｜咖啡因研究所</title>
+  <!-- Lucide-style Coffee Cup SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232C1E1A'/%3E%3Cg transform='translate(4 4)' fill='none' stroke='%23FAF7F2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M14 2v2'/%3E%3Cpath d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3Cpath d='M6 2v2'/%3E%3C/g%3E%3C/svg%3E" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet Interactive World Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oat: '#FAF7F2',
+            linen: '#F3ECE2',
+            espresso: '#2C1E1A',
+            mocha: '#6E5A4F',
+            caramel: '#C67D43',
+            sienna: '#8C4A27',
+            warmborder: '#EAE0D5',
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2C1E1A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #EAE0D5;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #C67D43;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(44, 30, 26, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Hide scrollbar for horizontal pill nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth tab transition */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    /* Leaflet custom styling to match Coffee Lab theme */
+    .leaflet-container {
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      background: #E8EEF2;
+      z-index: 10;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      border: 1px solid #EAE0D5;
+      box-shadow: 0 8px 20px rgba(44, 30, 26, 0.14);
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-size: 12px;
+      color: #2C1E1A;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="toast-msg" class="px-4 py-2.5 rounded-xl bg-espresso text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2"></div>
+  </div>
+
+  <!-- Global Keyword Search Modal (Cmd+K / Ctrl+K) -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4 bg-espresso/60 backdrop-blur-sm">
+    <div id="search-modal-card" class="bg-white w-full max-w-xl rounded-2xl border border-warmborder shadow-2xl overflow-hidden animate-fade">
+      <div class="px-4 py-3 border-b border-warmborder flex items-center gap-2.5 bg-oat/60">
+        <i data-lucide="search" class="w-4 h-4 text-caramel flex-shrink-0"></i>
+        <input id="global-search-input" type="text" placeholder="搜尋豆種、藝伎、濕刨法、C40、Dirty、RoR、酸質..." class="flex-1 bg-transparent text-sm text-espresso focus:outline-none" />
+        <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-linen text-mocha border border-warmborder">ESC</span>
+        <button id="search-close" type="button" class="w-7 h-7 rounded-lg bg-linen hover:bg-warmborder text-espresso flex items-center justify-center transition" aria-label="關閉搜尋">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="global-search-results" class="max-h-[65vh] overflow-y-auto p-3 space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Header & 7-Tab Navigation -->
+  <header class="sticky top-0 z-40 bg-[#FAF7F2]/92 backdrop-blur-md border-b border-warmborder">
+    <div class="max-w-6xl mx-auto px-4 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-espresso text-oat flex items-center justify-center shadow-sm flex-shrink-0">
+            <i data-lucide="coffee" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-espresso leading-tight truncate">Kaffee Lab｜咖啡因研究所</h1>
+            <p class="text-[11px] sm:text-xs text-mocha truncate">一站式精品咖啡百科 · 手沖計時 · 個人日誌 · 器具與萃取實驗室</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="btn-open-search" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-linen text-espresso text-xs font-semibold border border-warmborder shadow-sm transition inline-flex items-center gap-1.5">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-caramel"></i>
+            <span>搜尋知識</span>
+            <span class="hidden md:inline text-[10px] text-mocha bg-oat px-1.5 py-0.5 rounded border border-warmborder/70">⌘K</span>
+          </button>
+          <span class="hidden sm:inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full bg-linen text-sienna border border-warmborder">
+            v4.0 Phase 1
+          </span>
+        </div>
+      </div>
+
+      <!-- 7-Tab Scrollable Pill Nav -->
+      <nav id="main-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button data-tab="pourover" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="coffee" class="w-4 h-4"></i><span>手沖引導</span>
+        </button>
+        <button data-tab="logs" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="notebook-pen" class="w-4 h-4"></i><span>沖煮日誌</span>
+        </button>
+        <button data-tab="gear" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>器具刻度</span>
+        </button>
+        <button data-tab="beans" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="sprout" class="w-4 h-4"></i><span>生豆圖鑑</span>
+        </button>
+        <button data-tab="roasting" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="flame" class="w-4 h-4"></i><span>烘豆科學</span>
+        </button>
+        <button data-tab="espresso" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-4 h-4"></i><span>義式萃取</span>
+        </button>
+        <button data-tab="cupping" class="tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i><span>感官杯測</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-16">
+
+    <!-- ==================== TAB 1: 手沖引導 ==================== -->
+    <section id="tab-pourover" class="tab-panel animate-fade space-y-6">
+      <!-- Recipe Presets -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-warmborder shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-mocha uppercase tracking-wider">選擇沖煮配方</h2>
+          <span id="recipe-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-linen text-sienna border border-warmborder">酸甜平衡</span>
+        </div>
+        <div id="recipe-presets" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Parameters + Timer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Parameters -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm space-y-5">
+            <h3 class="font-bold text-base text-espresso flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-caramel inline-block"></span>
+              沖煮參數設定
+            </h3>
+
+            <!-- Dose -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-medium text-mocha">咖啡粉量</label>
+                <div class="flex items-center gap-2">
+                  <button id="dose-minus" type="button" class="w-8 h-8 rounded-lg bg-linen hover:bg-warmborder text-espresso font-bold transition">-</button>
+                  <span id="dose-display" class="w-14 text-center font-bold text-lg text-espresso">15g</span>
+                  <button id="dose-plus" type="button" class="w-8 h-8 rounded-lg bg-linen hover:bg-warmborder text-espresso font-bold transition">+</button>
+                </div>
+              </div>
+              <input id="dose-slider" type="range" min="10" max="30" step="1" value="15" class="w-full" />
+              <div class="flex justify-between text-[11px] text-mocha/80">
+                <span>10g</span><span>15g</span><span>20g</span><span>30g</span>
+              </div>
+            </div>
+
+            <!-- Ratio -->
+            <div class="space-y-2 pt-2 border-t border-warmborder/70">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-medium text-mocha">粉水比</label>
+                <span id="ratio-display" class="font-bold text-lg text-caramel">1 : 15</span>
+              </div>
+              <input id="ratio-slider" type="range" min="14" max="18" step="0.5" value="15" class="w-full" />
+              <div class="flex justify-between text-[11px] text-mocha/80">
+                <span>1:14 (濃郁)</span><span>1:16 (標準)</span><span>1:18 (清爽)</span>
+              </div>
+            </div>
+
+            <!-- Water Temp -->
+            <div class="space-y-2 pt-2 border-t border-warmborder/70">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-medium text-mocha">水溫設定</label>
+                <span id="temp-display" class="font-bold text-lg text-espresso">91°C</span>
+              </div>
+              <input id="temp-slider" type="range" min="80" max="98" step="1" value="91" class="w-full" />
+              <div class="flex justify-between text-[11px] text-mocha/80">
+                <span>80°C (深焙)</span><span>90°C (中焙)</span><span>96°C (淺焙)</span>
+              </div>
+            </div>
+
+            <!-- Water Summary -->
+            <div id="water-summary" class="rounded-xl bg-linen p-4 border border-warmborder space-y-2"></div>
+
+            <!-- Grind Tip -->
+            <div class="rounded-xl bg-oat p-3 border border-warmborder/80 flex items-center justify-between">
+              <span class="text-xs text-mocha">建議研磨度</span>
+              <span id="rec-grind" class="font-bold text-espresso text-sm">中粗研磨</span>
+            </div>
+
+            <!-- Send to Log Button -->
+            <button id="btn-send-to-log" type="button" class="w-full py-2.5 px-4 rounded-xl bg-espresso hover:bg-sienna text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="notebook-pen" class="w-4 h-4"></i><span>帶入此次參數到沖煮日誌</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Circular Timer -->
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm flex flex-col items-center justify-between h-full">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span id="timer-status-pill" class="text-xs font-semibold px-3 py-1 rounded-full bg-linen text-mocha border border-warmborder">準備就緒</span>
+              <button id="sound-toggle" type="button" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-linen hover:bg-warmborder text-espresso transition border border-warmborder">
+                <span id="sound-icon" class="inline-flex items-center"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
+                <span id="sound-label">提示音：開</span>
+              </button>
+            </div>
+
+            <!-- Circular SVG Progress -->
+            <div class="relative w-60 h-60 sm:w-64 sm:h-64 my-2 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="96" fill="none" stroke="#F3ECE2" stroke-width="12" />
+                <circle id="timer-ring" cx="110" cy="110" r="96" fill="none" stroke="#C67D43" stroke-width="12"
+                        stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="603.19"
+                        class="transition-all duration-150" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                <div id="timer-phase" class="text-xs font-bold uppercase tracking-wider text-sienna mb-1">悶蒸 Bloom</div>
+                <div id="timer-clock" class="text-4xl sm:text-5xl font-bold tracking-tight text-espresso tabular-nums">00:00</div>
+                <div id="timer-target" class="mt-2 text-xs sm:text-sm font-semibold text-espresso bg-linen px-3 py-0.5 rounded-full border border-warmborder">
+                  目標注水至 45g
+                </div>
+              </div>
+            </div>
+
+            <p id="timer-instruction" class="text-sm text-mocha text-center max-w-md min-h-[2.5rem] flex items-center justify-center px-2">
+              均勻浸濕咖啡粉層，釋放二氧化碳，建立風味基底。
+            </p>
+
+            <div class="w-full flex items-center justify-center gap-3 mt-4 pt-4 border-t border-warmborder/70">
+              <button id="btn-reset" type="button" class="px-4 py-2.5 rounded-xl bg-linen hover:bg-warmborder text-espresso font-semibold text-sm transition inline-flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>重設</span>
+              </button>
+              <button id="btn-start-pause" type="button" class="flex-1 max-w-[200px] px-6 py-2.5 rounded-xl bg-caramel hover:bg-sienna text-white font-semibold text-sm shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="play" class="w-4 h-4"></i><span>開始沖煮</span>
+              </button>
+              <button id="btn-next" type="button" class="px-4 py-2.5 rounded-xl bg-linen hover:bg-warmborder text-espresso font-semibold text-sm transition inline-flex items-center gap-1.5">
+                <span>下一步</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Timeline -->
+      <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-base text-espresso">注水步驟時間軸</h3>
+          <span id="total-duration-label" class="text-xs font-medium text-mocha">總時間約 03:30</span>
+        </div>
+        <div id="steps-timeline" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Pour-Over Fundamentals & Technique Guide -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-lg text-espresso">手沖咖啡實戰教學與控水心法</h3>
+            <p class="text-xs text-mocha">給咖啡師的手沖基本功：從前置準備、五大萃取變因到喝完後的風味校正</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-linen p-1 rounded-xl border border-warmborder w-full sm:w-fit">
+            <button type="button" data-po-guide="sop" class="po-guide-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>基本功 SOP</span></button>
+            <button type="button" data-po-guide="control" class="po-guide-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="waves" class="w-3.5 h-3.5"></i><span>控水與五大變因</span></button>
+            <button type="button" data-po-guide="fix" class="po-guide-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="target" class="w-3.5 h-3.5"></i><span>風味校正表</span></button>
+          </div>
+        </div>
+        <div id="po-guide-content"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 沖煮日誌 ==================== -->
+    <section id="tab-logs" class="tab-panel hidden animate-fade space-y-6">
+      <!-- Top Summary Bar -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-warmborder shadow-sm">
+          <div class="text-xs text-mocha">總沖煮次數</div>
+          <div id="stat-count" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-warmborder shadow-sm">
+          <div class="text-xs text-mocha">平均評分</div>
+          <div id="stat-avg" class="text-2xl sm:text-3xl font-bold text-caramel mt-1 flex items-center gap-1.5">0.0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-warmborder shadow-sm">
+          <div class="text-xs text-mocha">最常使用濾杯</div>
+          <div id="stat-dripper" class="text-sm sm:text-lg font-bold text-espresso mt-2 truncate">—</div>
+        </div>
+      </div>
+
+      <!-- Action Bar: Toggle Form + JSON Export/Import -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btn-toggle-log-form" type="button" class="px-4 py-2.5 rounded-xl bg-caramel hover:bg-sienna text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+          <span id="toggle-form-icon" class="inline-flex items-center"><i data-lucide="plus" class="w-4 h-4"></i></span>
+          <span id="toggle-form-text">新增沖煮紀錄</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-linen text-espresso text-xs font-semibold border border-warmborder transition inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>匯出備份 (JSON)</span>
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-linen text-espresso text-xs font-semibold border border-warmborder transition cursor-pointer inline-flex items-center gap-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>匯入還原 (JSON)</span>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Collapsible Add / Edit Form -->
+      <form id="log-form" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-5">
+        <div class="flex items-center justify-between border-b border-warmborder pb-3">
+          <h3 id="log-form-title" class="font-bold text-base text-espresso">新增沖煮紀錄</h3>
+          <button type="button" id="btn-cancel-log" class="text-xs text-mocha hover:text-espresso font-medium">收合 / 取消</button>
+        </div>
+
+        <input type="hidden" id="log-edit-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">日期</label>
+            <input id="f-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-mocha mb-1">咖啡豆名稱 *</label>
+            <input id="f-bean" type="text" required placeholder="例：衣索比亞 耶加雪菲 科契爾 水洗" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">焙度</label>
+            <select id="f-roast" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel">
+              <option value="淺焙">淺焙</option>
+              <option value="淺中焙" selected>淺中焙</option>
+              <option value="中焙">中焙</option>
+              <option value="中深焙">中深焙</option>
+              <option value="深焙">深焙</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">處理法</label>
+            <select id="f-process" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel">
+              <option value="水洗">水洗</option>
+              <option value="日曬">日曬</option>
+              <option value="蜜處理">蜜處理</option>
+              <option value="厭氧">厭氧</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">濾杯</label>
+            <select id="f-dripper" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel">
+              <option value="Hario V60">Hario V60</option>
+              <option value="Kalita Wave">Kalita Wave</option>
+              <option value="Origami 摺紙">Origami 摺紙</option>
+              <option value="Kono 名門">Kono 名門</option>
+              <option value="聰明濾杯">聰明濾杯</option>
+              <option value="Hario Switch">Hario Switch</option>
+              <option value="愛樂壓">愛樂壓</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label class="block text-xs font-semibold text-mocha mb-1">磨豆機與刻度</label>
+            <input id="f-grinder" type="text" placeholder="例：1Zpresso K-Ultra 7.0 / C40 24格" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-mocha mb-1">粉量 (g)</label>
+              <input id="f-dose" type="number" step="0.5" value="15" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-mocha mb-1">總水量 (ml)</label>
+              <input id="f-water" type="number" step="1" value="225" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-mocha mb-1">水溫 (°C)</label>
+              <input id="f-temp" type="number" step="1" value="91" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-mocha mb-1">總時間</label>
+              <input id="f-time" type="text" placeholder="02:15" value="02:15" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating -->
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1.5">整體評分</label>
+          <div id="f-stars" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Flavor Tags -->
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1.5">風味標籤（可複選）</label>
+          <div id="f-flavors" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">沖煮筆記與下次調整方向</label>
+          <textarea id="f-notes" rows="3" placeholder="記錄入口酸甜平衡、餘韻表現，以及下次想微調的刻度或水溫..." class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/50 text-sm focus:outline-none focus:border-caramel"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" id="btn-reset-log-form" class="px-4 py-2 rounded-xl bg-linen text-espresso text-sm font-semibold hover:bg-warmborder transition">清空</button>
+          <button type="submit" class="px-6 py-2 rounded-xl bg-caramel hover:bg-sienna text-white text-sm font-semibold shadow-sm transition">儲存紀錄</button>
+        </div>
+      </form>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-warmborder shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-6 relative">
+          <i data-lucide="search" class="w-4 h-4 text-mocha absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="log-search" type="text" placeholder="搜尋豆名、磨豆機或筆記..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-warmborder bg-oat/60 text-sm focus:outline-none focus:border-caramel" />
+        </div>
+        <div class="sm:col-span-3">
+          <select id="log-filter-roast" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/60 text-sm focus:outline-none focus:border-caramel">
+            <option value="">全部焙度</option>
+            <option value="淺焙">淺焙</option>
+            <option value="淺中焙">淺中焙</option>
+            <option value="中焙">中焙</option>
+            <option value="中深焙">中深焙</option>
+            <option value="深焙">深焙</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <select id="log-filter-rating" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat/60 text-sm focus:outline-none focus:border-caramel">
+            <option value="0">全部評分</option>
+            <option value="5">僅看 5 ★</option>
+            <option value="4">4 ★ 以上</option>
+            <option value="3">3 ★ 以上</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Log Cards List -->
+      <div id="logs-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 器具刻度 ==================== -->
+    <section id="tab-gear" class="tab-panel hidden animate-fade space-y-6">
+      <!-- Section A: Grinder Click Reference -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-5">
+        <div>
+          <h2 class="font-bold text-lg text-espresso">磨豆機研磨刻度對照表</h2>
+          <p class="text-xs text-mocha mt-0.5">點擊沖煮方式快速篩選建議刻度，涵蓋 8 款熱門手搖與電動磨豆機</p>
+        </div>
+
+        <!-- Method Filter Pills -->
+        <div id="grinder-method-filters" class="flex flex-wrap gap-2"></div>
+
+        <!-- Visual Coarseness Bar -->
+        <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
+          <div class="flex justify-between text-[11px] font-semibold text-mocha">
+            <span>極細 (200µm 義式)</span>
+            <span>中細 (600–800µm V60)</span>
+            <span>粗研磨 (1200µm 法壓)</span>
+          </div>
+          <div class="relative h-3 rounded-full bg-gradient-to-r from-[#3E2417] via-[#C67D43] to-[#EAD7C0] overflow-hidden">
+            <div id="coarseness-highlight" class="absolute top-0 bottom-0 bg-white/45 border-x-2 border-espresso transition-all duration-300" style="left:0%;width:100%"></div>
+          </div>
+          <div id="coarseness-caption" class="text-xs text-sienna font-medium text-center">顯示全部研磨區間（200µm – 1200µm）</div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr id="grinder-table-head" class="border-b-2 border-warmborder text-xs text-mocha"></tr>
+            </thead>
+            <tbody id="grinder-table-body" class="divide-y divide-warmborder/70"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="grinder-mobile-cards" class="md:hidden space-y-3"></div>
+
+        <!-- Calibration Note -->
+        <div class="rounded-xl bg-linen p-4 border border-warmborder text-xs text-mocha space-y-1.5 leading-relaxed">
+          <div class="font-bold text-espresso flex items-center gap-1.5"><i data-lucide="lightbulb" class="w-4 h-4 text-caramel"></i><span>歸零校正與微調原則：</span></div>
+          <p>• <strong>歸零基準：</strong>手搖磨豆機請先順時針轉緊至刀盤輕觸（搖桿不會因重力自然下垂）即為 0 點，再逆時針退格計算。不同機台公差約 ±1–2 格。</p>
+          <p>• <strong>風味微調：</strong>喝起來<strong>太酸、水感薄、流速過快</strong> → 調細 1–2 格；喝起來<strong>太苦、乾澀、尾韻雜</strong> → 調粗 1–2 格。</p>
+        </div>
+      </div>
+
+      <!-- Section B: Dripper Comparison -->
+      <div class="space-y-4">
+        <div>
+          <h2 class="font-bold text-lg text-espresso">常見濾杯特性與沖煮指南</h2>
+          <p class="text-xs text-mocha mt-0.5">掌握 6 款經典濾杯的結構、流速與適用焙度，依豆子特性挑選最佳搭檔</p>
+        </div>
+        <div id="drippers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Section C: Other Classic Brewing Methods -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+        <div>
+          <h2 class="font-bold text-lg text-espresso">其他經典沖煮法速查（冷萃／愛樂壓／摩卡壺／法壓／虹吸）</h2>
+          <p class="text-xs text-mocha mt-0.5">咖啡師常見的浸泡、加壓與虹吸器具比例與操作重點</p>
+        </div>
+        <div id="other-methods-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 生豆圖鑑 ==================== -->
+    <section id="tab-beans" class="tab-panel hidden animate-fade space-y-6">
+      <!-- Sub-tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-linen p-1.5 rounded-2xl border border-warmborder w-full sm:w-fit">
+          <button type="button" data-beans-sub="origins" class="beans-sub-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="map" class="w-4 h-4"></i><span>世界產區與地圖</span></button>
+          <button type="button" data-beans-sub="process" class="beans-sub-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="flask-conical" class="w-4 h-4"></i><span>處理法比較 (8大類)</span></button>
+          <button type="button" data-beans-sub="varieties" class="beans-sub-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="leaf" class="w-4 h-4"></i><span>樹種與品種 (含藝伎)</span></button>
+        </div>
+      </div>
+
+      <!-- Sub-panel 1: Real Interactive World Map (Leaflet + OpenStreetMap) + Origins Grid -->
+      <div id="beans-origins" class="beans-sub-panel space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-warmborder shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg text-espresso">世界咖啡帶真實互動地圖（23.5°N – 23.5°S）</h2>
+              <p class="text-xs text-mocha">右上角可自由切換「地形圖／街道圖／衛星圖」！點擊標記或下方產區卡片即可飛往該產地</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="origin-region-filters" class="flex flex-wrap gap-1.5"></div>
+              <button type="button" id="btn-reset-map" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-linen hover:bg-warmborder text-sienna border border-warmborder transition inline-flex items-center gap-1"><i data-lucide="globe" class="w-3.5 h-3.5"></i><span>全球視角</span></button>
+            </div>
+          </div>
+
+          <!-- Real Leaflet World Map Container -->
+          <div id="coffee-belt-map" class="w-full h-[330px] sm:h-[400px] rounded-xl border border-warmborder overflow-hidden"></div>
+
+          <!-- Selected Map Origin Spotlight -->
+          <div id="map-spotlight" class="rounded-xl bg-linen p-4 border border-warmborder"></div>
+        </div>
+
+        <!-- Origin Cards Grid -->
+        <div id="beans-origins-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Sub-panel 2: Expanded Processing Methods -->
+      <div id="beans-process" class="beans-sub-panel hidden space-y-5">
+        <!-- Coffee Cherry Anatomy Chart (SVG) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-warmborder shadow-sm space-y-3">
+          <div>
+            <h3 class="font-bold text-base text-espresso flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-caramel"></i><span>咖啡櫻桃剖面結構圖解（各處理法剝除／保留層級）</span></h3>
+            <p class="text-xs text-mocha">了解咖啡果實由外到內的六層構造，更容易看懂不同處理法的風味來源</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-5 flex justify-center">
+              <svg viewBox="0 0 240 200" class="w-full max-w-[260px] h-auto select-none" aria-label="咖啡櫻桃剖面圖">
+                <!-- Outer Skin (Exocarp) -->
+                <ellipse cx="120" cy="102" rx="92" ry="78" fill="#B91C1C" stroke="#2C1E1A" stroke-width="2" />
+                <!-- Pulp (Mesocarp) -->
+                <ellipse cx="120" cy="102" rx="82" ry="69" fill="#FDBA74" />
+                <!-- Mucilage (Pectin Layer) -->
+                <ellipse cx="120" cy="102" rx="70" ry="58" fill="#FEF08A" />
+                <!-- Parchment (Endocarp) -->
+                <ellipse cx="120" cy="102" rx="58" ry="47" fill="#FDE68A" stroke="#D97706" stroke-width="1.2" stroke-dasharray="3 2" />
+                <!-- Two Coffee Beans inside -->
+                <ellipse cx="98" cy="102" rx="18" ry="30" transform="rotate(-10 98 102)" fill="#7C9A6E" stroke="#2C1E1A" stroke-width="1.6" />
+                <path d="M 98 74 Q 102 102 97 130" fill="none" stroke="#2C1E1A" stroke-width="1.4" />
+                <ellipse cx="142" cy="102" rx="18" ry="30" transform="rotate(10 142 102)" fill="#7C9A6E" stroke="#2C1E1A" stroke-width="1.6" />
+                <path d="M 142 74 Q 138 102 143 130" fill="none" stroke="#2C1E1A" stroke-width="1.4" />
+                <!-- Callout Labels -->
+                <text x="120" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">1. 果皮（紅/黃色）</text>
+                <text x="120" y="34" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C2410C">2. 果肉 → 3. 果膠（甜感來源）</text>
+                <text x="98" y="105" text-anchor="middle" font-size="9" font-weight="700" fill="#1F2937">生豆</text>
+                <text x="142" y="105" text-anchor="middle" font-size="9" font-weight="700" fill="#1F2937">生豆</text>
+                <text x="120" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6E5A4F">羊皮層與銀皮保護生豆 · 烘焙後脫落</text>
+              </svg>
+            </div>
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-xl bg-oat p-3 border border-warmborder">
+                <strong class="text-espresso block mb-0.5">水洗 Washed</strong>
+                <span class="text-mocha">去果皮果肉並發酵洗淨果膠，直接烘乾羊皮層內生豆，風味最乾淨。</span>
+              </div>
+              <div class="rounded-xl bg-oat p-3 border border-warmborder">
+                <strong class="text-espresso block mb-0.5">蜜處理 Honey</strong>
+                <span class="text-mocha">去果皮後保留不同比例黏稠果膠帶殼乾燥，甜感與圓潤度大幅提升。</span>
+              </div>
+              <div class="rounded-xl bg-oat p-3 border border-warmborder">
+                <strong class="text-espresso block mb-0.5">日曬 Natural</strong>
+                <span class="text-mocha">整顆櫻桃連皮帶肉曬乾，糖分與果香充分滲透，風味奔放濃郁。</span>
+              </div>
+              <div class="rounded-xl bg-oat p-3 border border-warmborder">
+                <strong class="text-espresso block mb-0.5">濕刨法 Wet-Hulled</strong>
+                <span class="text-mocha">高含水率時提前刨除羊皮層再乾燥，造就曼特寧厚重木質與低酸感。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-warmborder shadow-sm space-y-3">
+          <h3 class="font-bold text-base text-espresso flex items-center gap-1.5"><i data-lucide="lightbulb" class="w-4 h-4 text-caramel"></i><span>理解處理法的核心兩大關鍵</span></h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-mocha leading-relaxed">
+            <div class="rounded-xl bg-oat p-3.5 border border-warmborder">
+              <strong class="text-espresso block mb-1">1. 果肉與果膠留存度（決定甜感與醇厚度）</strong>
+              從乾淨到厚重排序：<strong>水洗（全去除）→ 蜜處理（留部分果膠：白/黃/紅/黑蜜）→ 日曬（整顆果實帶皮曬）</strong>。留存越多糖分，甜感與果香越奔放，但也越考驗乾燥控制。
+            </div>
+            <div class="rounded-xl bg-oat p-3.5 border border-warmborder">
+              <strong class="text-espresso block mb-1">2. 發酵控制與風險（乾淨度 vs 過發酵）</strong>
+              厭氧、二氧化碳浸漬、酵母與熱衝擊等現代處理法能創造如酒香、熱帶水果等驚豔風味；但若溫度或時間失控，容易產生<strong>醋酸、臭抹布或過熟腐果味（過發酵瑕疵）</strong>。
+            </div>
+          </div>
+        </div>
+        <div id="beans-process-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Sub-panel 3: Species & 15 Varieties -->
+      <div id="beans-varieties" class="beans-sub-panel hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-base text-espresso">阿拉比卡 (Arabica)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-linen text-sienna border border-warmborder">佔全球 ~60%</span>
+            </div>
+            <p class="text-xs text-mocha mb-3 leading-relaxed">生長於高海拔（800–2200m），風味細緻多元，帶有花香、果酸與焦糖甜感，是精品咖啡絕對主流。</p>
+            <ul class="text-xs text-mocha space-y-1.5 border-t border-warmborder/70 pt-3">
+              <li>• <strong class="text-espresso">咖啡因：</strong>約 0.8% – 1.5%（較低）</li>
+              <li>• <strong class="text-espresso">豆型：</strong>長橢圓，中線呈 S 型彎曲</li>
+              <li>• <strong class="text-espresso">染色體：</strong>44 條（四倍體，風味最豐富）</li>
+            </ul>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-base text-espresso">羅布斯塔 (Robusta)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-linen text-mocha border border-warmborder">佔全球 ~38%</span>
+            </div>
+            <p class="text-xs text-mocha mb-3 leading-relaxed">生長於低海拔（0–800m），口感厚重濃烈，帶木質、麥芽與可可苦韻，義式油脂（Crema）豐富。</p>
+            <ul class="text-xs text-mocha space-y-1.5 border-t border-warmborder/70 pt-3">
+              <li>• <strong class="text-espresso">咖啡因：</strong>約 1.7% – 3.5%（高，抗病蟲）</li>
+              <li>• <strong class="text-espresso">豆型：</strong>較圓潤飽滿，中線筆直</li>
+              <li>• <strong class="text-espresso">用途：</strong>義式配方豆、即溶咖啡、越南咖啡</li>
+            </ul>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-base text-espresso">賴比瑞亞 (Liberica)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-linen text-mocha border border-warmborder">佔全球 &lt;2%</span>
+            </div>
+            <p class="text-xs text-mocha mb-3 leading-relaxed">耐高溫潮濕的古老巨型樹種，豆粒大且不對稱，帶有獨特的波羅蜜、煙燻木質與花果酒香。</p>
+            <ul class="text-xs text-mocha space-y-1.5 border-t border-warmborder/70 pt-3">
+              <li>• <strong class="text-espresso">咖啡因：</strong>約 1.2% – 1.5%</li>
+              <li>• <strong class="text-espresso">主要產地：</strong>菲律賓、馬來西亞、西非</li>
+              <li>• <strong class="text-espresso">特色：</strong>近年在精品實驗批次中重新受到矚目</li>
+            </ul>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h3 class="font-bold text-base text-espresso">15 大精品咖啡明星品種圖鑑（含藝伎、瑰夏與稀有原生種）</h3>
+            <span class="text-xs text-mocha">依血統與精品常見度精選整理</span>
+          </div>
+          <div id="varieties-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 烘豆科學 ==================== -->
+    <section id="tab-roasting" class="tab-panel hidden animate-fade space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-5">
+        <div>
+          <h2 class="font-bold text-lg text-espresso">焙度風味探索器</h2>
+          <p class="text-xs text-mocha mt-0.5">點擊不同烘焙程度，觀察豆色、下豆溫度、酸甜醇厚平衡與建議沖煮水溫</p>
+        </div>
+        <div id="roast-buttons" class="grid grid-cols-5 gap-2"></div>
+        <div id="roast-detail" class="grid grid-cols-1 md:grid-cols-12 gap-5 pt-4 border-t border-warmborder/70"></div>
+      <div id="roast-spectrum-strip" class="pt-4 border-t border-warmborder/70"></div>
+    </div>
+
+    <!-- Interactive Roast Curve SVG -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div>
+            <h2 class="font-bold text-lg text-espresso">互動烘焙曲線（溫度 vs 時間）</h2>
+            <p class="text-xs text-mocha">點擊曲線上的 7 個關鍵節點，了解生豆在烘豆機內的物理與化學變化</p>
+          </div>
+          <span class="text-xs font-medium text-sienna bg-linen px-3 py-1 rounded-full border border-warmborder w-fit">點擊圓點查看解析</span>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 700 300" class="w-full min-w-[540px] h-auto select-none">
+            <g stroke="#EAE0D5" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="60" y1="40" x2="670" y2="40" />
+              <line x1="60" y1="95" x2="670" y2="95" />
+              <line x1="60" y1="150" x2="670" y2="150" />
+              <line x1="60" y1="205" x2="670" y2="205" />
+            </g>
+            <line x1="60" y1="260" x2="670" y2="260" stroke="#6E5A4F" stroke-width="1.5" />
+            <line x1="60" y1="30" x2="60" y2="260" stroke="#6E5A4F" stroke-width="1.5" />
+            <g fill="#6E5A4F" font-size="11" text-anchor="end">
+              <text x="52" y="44">230°C</text>
+              <text x="52" y="99">190°C</text>
+              <text x="52" y="154">150°C</text>
+              <text x="52" y="209">110°C</text>
+              <text x="52" y="264">70°C</text>
+            </g>
+            <g fill="#6E5A4F" font-size="11" text-anchor="middle">
+              <text x="60" y="280">0:00</text>
+              <text x="160" y="280">2:00</text>
+              <text x="260" y="280">4:00</text>
+              <text x="360" y="280">6:00</text>
+              <text x="460" y="280">8:00</text>
+              <text x="560" y="280">10:00</text>
+              <text x="660" y="280">12:00</text>
+            </g>
+            <rect x="60" y="30" width="230" height="230" fill="#F3ECE2" opacity="0.5" />
+            <rect x="290" y="30" width="175" height="230" fill="#C67D43" opacity="0.10" />
+            <rect x="465" y="30" width="205" height="230" fill="#8C4A27" opacity="0.13" />
+            <text x="175" y="48" fill="#6E5A4F" font-size="11" font-weight="600" text-anchor="middle">脫水期</text>
+            <text x="377" y="48" fill="#C67D43" font-size="11" font-weight="600" text-anchor="middle">梅納反應期</text>
+            <text x="567" y="48" fill="#8C4A27" font-size="11" font-weight="600" text-anchor="middle">發展期</text>
+            <path d="M 65 95 Q 105 225, 130 218 C 190 205, 250 165, 295 145 C 350 118, 410 100, 465 86 C 525 70, 585 57, 645 45"
+                  fill="none" stroke="#C67D43" stroke-width="3.5" stroke-linecap="round" />
+            <g id="roast-milestones-layer"></g>
+          </svg>
+        </div>
+
+        <div id="milestone-card" class="rounded-xl bg-linen p-4 sm:p-5 border border-warmborder"></div>
+      </div>
+
+      <!-- Roasting Methods, Heat Transfer & Barista/Roaster Techniques -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-lg text-espresso">烘豆方式與核心控溫技術</h2>
+            <p class="text-xs text-mocha">搞懂熱傳導原理、四大烘豆機型差異，以及專業烘豆師必學的 RoR、DTR 與瑕疵診斷</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-linen p-1 rounded-xl border border-warmborder w-full sm:w-fit">
+            <button type="button" data-roast-tech="machines" class="roast-tech-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">烘豆方式與機型</button>
+            <button type="button" data-roast-tech="metrics" class="roast-tech-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">控溫指標 (RoR/DTR)</button>
+            <button type="button" data-roast-tech="defects" class="roast-tech-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">烘焙瑕疵診斷</button>
+          </div>
+        </div>
+
+        <div id="roast-tech-content"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: 義式萃取 ==================== -->
+    <section id="tab-espresso" class="tab-panel hidden animate-fade space-y-6">
+      <!-- Ratio Calculator -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-lg text-espresso">義式粉液比計算器</h2>
+            <p class="text-xs text-mocha">設定粉量與萃取比例，快速掌握濃縮液重與建議萃取時間</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-esp-ratio="1.5" class="esp-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-warmborder transition">Ristretto 1:1.5</button>
+            <button type="button" data-esp-ratio="2.0" class="esp-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-warmborder transition">Normale 1:2</button>
+            <button type="button" data-esp-ratio="3.0" class="esp-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-warmborder transition">Lungo 1:3</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-6 space-y-4">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="text-sm font-medium text-mocha">咖啡粉量 (Dose)</label>
+                <span id="esp-dose-val" class="font-bold text-lg text-espresso">18g</span>
+              </div>
+              <input id="esp-dose-slider" type="range" min="14" max="22" step="0.5" value="18" class="w-full" />
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="text-sm font-medium text-mocha">粉液比 (Ratio)</label>
+                <span id="esp-ratio-val" class="font-bold text-lg text-caramel">1 : 2.0</span>
+              </div>
+              <input id="esp-ratio-slider" type="range" min="1.2" max="3.2" step="0.1" value="2.0" class="w-full" />
+            </div>
+          </div>
+
+          <div class="md:col-span-6 rounded-2xl bg-linen p-5 border border-warmborder space-y-3">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs font-semibold text-mocha uppercase">目標濃縮液重 (Yield)</span>
+              <span id="esp-style-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-sienna border border-warmborder">標準義式 Normale</span>
+            </div>
+            <div id="esp-yield-val" class="text-4xl font-bold text-espresso">36g</div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-warmborder/80 text-xs">
+              <div><span class="text-mocha">目標時間：</span><strong id="esp-time-val" class="text-espresso">25–30 秒</strong></div>
+              <div><span class="text-mocha">建議水壓：</span><strong class="text-espresso">9 Bar</strong></div>
+            </div>
+            <p id="esp-flavor-note" class="text-xs text-mocha leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extraction Diagnosis Helper -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+        <div>
+          <h2 class="font-bold text-lg text-espresso">萃取診斷助手 (Dialing-In)</h2>
+          <p class="text-xs text-mocha">點擊你剛才遇到的萃取或風味問題，取得原因分析與逐步調整建議</p>
+        </div>
+        <div id="troubleshooter-btns" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        <div id="troubleshooter-result" class="rounded-2xl bg-linen p-5 border border-warmborder"></div>
+      </div>
+
+      <!-- Barista Workflow & Milk Steaming Guide -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+        <div>
+          <h2 class="font-bold text-lg text-espresso">咖啡師義式實戰 SOP 與奶泡控制</h2>
+          <p class="text-xs text-mocha">成為合格咖啡師的日常基本功：從精準佈粉到絲絨奶泡（Microfoam）拉花標準</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+            <div class="text-xs font-bold text-sienna">STEP 1 · 佈粉與整平</div>
+            <div class="font-bold text-sm text-espresso">WDT 針式佈粉</div>
+            <p class="text-xs text-mocha leading-relaxed">用細針從粉碗底部打散結塊，讓咖啡粉密度均勻，是消除「通道效應（Channeling）」最有效的方法。</p>
+          </div>
+          <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+            <div class="text-xs font-bold text-sienna">STEP 2 · 填壓與預浸泡</div>
+            <div class="font-bold text-sm text-espresso">水平壓實 + 預濕潤</div>
+            <p class="text-xs text-mocha leading-relaxed">保持手腕垂直水平下壓（力道固定即可，重點是「平」）。淺焙豆建議開啟 5–8 秒低壓預浸泡提升萃取率。</p>
+          </div>
+          <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+            <div class="text-xs font-bold text-sienna">STEP 3 · 蒸氣打發</div>
+            <div class="font-bold text-sm text-espresso">進氣（撕紙聲）與綿密旋渦</div>
+            <p class="text-xs text-mocha leading-relaxed">先輕貼液面進氣膨脹（拿鐵約 +25%、卡布約 +45%），再將蒸氣管埋入形成穩定旋渦，打碎粗泡變絲絨狀。</p>
+          </div>
+          <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+            <div class="text-xs font-bold text-sienna">STEP 4 · 黃金出杯溫度</div>
+            <div class="font-bold text-sm text-espresso">55°C – 65°C 最佳甜感</div>
+            <p class="text-xs text-mocha leading-relaxed">乳糖在 60°C 左右甜感最明顯；超過 70°C 蛋白質變性會產生煮蛋焦味且奶泡迅速粗糙分離。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Cup-Layer Gallery (18 Drinks) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-lg text-espresso">咖啡師必學：18 款經典與特調義式飲品圖鑑</h2>
+            <p class="text-xs text-mocha">依分類篩選，點擊任一飲品卡片即可查看「咖啡師實戰作法」與「建議選豆類別」</p>
+          </div>
+          <div id="drink-cat-filters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-mocha">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#3E2417] inline-block"></span>濃縮咖啡</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#93C5FD] inline-block"></span>熱水 / 氣泡水</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#F3E5D0] border border-warmborder inline-block"></span>熱/冰牛奶</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white border border-warmborder inline-block"></span>奶泡 / 鮮奶油</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#78350F] inline-block"></span>巧克力醬</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FEF08A] border border-warmborder inline-block"></span>冰淇淋 / 煉乳</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FDE047] inline-block"></span>檸檬汁 / 通寧</span>
+        </div>
+        <div id="drinks-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 7: 感官杯測 ==================== -->
+  <section id="tab-cupping" class="tab-panel hidden animate-fade space-y-6">
+    <!-- Flavor Wheel Categories -->
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+      <div>
+        <h2 class="font-bold text-lg text-espresso">精品咖啡風味輪核心分類指南</h2>
+        <p class="text-xs text-mocha mt-0.5">建立味蕾詞彙庫：從花香果酸到堅果可可，學會精準描述你喝到的每一口風味</p>
+      </div>
+      <div id="flavor-wheel-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- Organic Acids in Coffee -->
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+      <div>
+        <h2 class="font-bold text-lg text-espresso">認識咖啡裡的「好酸」：常見有機酸對照</h2>
+        <p class="text-xs text-mocha mt-0.5">精品咖啡的酸是活潑果香與甜感的載體，與「萃取不足的尖酸」或「發酵酸敗」完全不同</p>
+      </div>
+      <div id="acids-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </div>
+
+    <!-- SCA Cupping SOP -->
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
+      <div>
+        <h2 class="font-bold text-lg text-espresso">專業杯測 (Cupping) 標準四步驟</h2>
+        <p class="text-xs text-mocha mt-0.5">咖啡師、烘豆師與生豆商共通的感官評鑑語言，排除沖煮手法干擾、直接檢視豆子本質</p>
+      </div>
+      <div id="cupping-steps-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Drink Recipe & Bean Recommendation Modal -->
+  <div id="drink-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
+    <div id="drink-modal-card" class="bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-warmborder shadow-2xl animate-fade">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm px-5 py-4 border-b border-warmborder flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 id="dm-title" class="font-bold text-lg text-espresso truncate"></h3>
+            <span id="dm-en" class="text-xs font-semibold text-sienna bg-linen px-2 py-0.5 rounded-full border border-warmborder"></span>
+          </div>
+          <p id="dm-ratio" class="text-xs text-mocha mt-0.5"></p>
+        </div>
+        <button id="dm-close" type="button" class="w-8 h-8 rounded-xl bg-linen hover:bg-warmborder text-espresso font-bold flex items-center justify-center flex-shrink-0 transition" aria-label="關閉視窗">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="dm-body" class="p-5 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+<footer class="border-t border-warmborder bg-linen/70 py-5 text-center text-xs text-mocha px-4">
+  Kaffee Lab｜咖啡因研究所 v4.0 · Lucide Icons · Esri 免費地圖圖資 · 個人日誌儲存於本機瀏覽器 (支援 JSON 匯出備份)
+</footer>
+
+<script>
+  /* =========================================================================
+     DATA DEFINITIONS
+  ========================================================================= */
+
+    // 1. Pour-Over Recipes
+    const RECIPES = [
+      {
+        id: 'tetsu46',
+        name: '粕谷哲 4:6 法',
+        tag: '酸甜平衡',
+        desc: '前 40% 決定酸甜，後 60% 決定濃度，容錯率高。',
+        defaultRatio: 15,
+        defaultTemp: 91,
+        grind: '中粗研磨',
+        isIced: false,
+        buildSteps: (water) => {
+          const p1 = Math.round(water * 0.2);
+          const p2 = Math.round(water * 0.2);
+          const rem = water - p1 - p2;
+          const p3 = Math.round(rem / 3);
+          const p4 = Math.round(rem / 3);
+          const p5 = rem - p3 - p4;
+          return [
+            { name: '第一段：悶蒸 (酸度基底)', start: 0, end: 45, add: p1, tip: '溫柔繞圈浸濕粉層，等待水位完全下降。' },
+            { name: '第二段：甜感調整', start: 45, end: 90, add: p2, tip: '穩定中心繞圈注水，帶出咖啡的甜美風味。' },
+            { name: '第三段：濃度建構 (1/3)', start: 90, end: 135, add: p3, tip: '開始後 60% 萃取，保持水流穩定。' },
+            { name: '第四段：濃度建構 (2/3)', start: 135, end: 180, add: p4, tip: '水位降至粉床上方時再次注入。' },
+            { name: '第五段：收尾滴濾 (3/3)', start: 180, end: 210, add: p5, tip: '最後一段注水，待完全滴濾完畢即可移開濾杯。' },
+          ];
+        },
+      },
+      {
+        id: 'hoffmann',
+        name: 'James Hoffmann V60',
+        tag: '高甜度均勻',
+        desc: '五段式脈衝注水搭配輕晃濾杯，追求極致均勻萃取。',
+        defaultRatio: 16.5,
+        defaultTemp: 94,
+        grind: '中細研磨',
+        isIced: false,
+        buildSteps: (water) => {
+          const s1 = Math.round(water * 0.2);
+          const s2 = Math.round(water * 0.2);
+          const s3 = Math.round(water * 0.2);
+          const s4 = Math.round(water * 0.2);
+          const s5 = water - s1 - s2 - s3 - s4;
+          return [
+            { name: '悶蒸與輕晃', start: 0, end: 45, add: s1, tip: '注入 20% 熱水後輕輕搖晃濾杯，確保無乾粉結塊。' },
+            { name: '第二段注水', start: 45, end: 70, add: s2, tip: '維持高溫，於 15 秒內穩定繞圈注水。' },
+            { name: '第三段注水', start: 70, end: 95, add: s3, tip: '保持水位高度一致，溫和擾動粉層。' },
+            { name: '第四段注水', start: 95, end: 120, add: s4, tip: '小水流穩定繞圈，避免沖刷濾紙邊緣。' },
+            { name: '第五段與最終晃動', start: 120, end: 180, add: s5, tip: '注完後輕晃濾杯讓粉床平整，待滴濾完成。' },
+          ];
+        },
+      },
+      {
+        id: 'standard3',
+        name: '標準三段式',
+        tag: '日常經典',
+        desc: '悶蒸後分兩次穩健注水，風味乾淨直接、最容易上手。',
+        defaultRatio: 16,
+        defaultTemp: 92,
+        grind: '中研磨',
+        isIced: false,
+        buildSteps: (water) => {
+          const s1 = Math.round(water * 0.2);
+          const s2 = Math.round(water * 0.45);
+          const s3 = water - s1 - s2;
+          return [
+            { name: '第一段：悶蒸 Bloom', start: 0, end: 35, add: s1, tip: '輕柔繞圈浸濕所有咖啡粉，觀察粉層膨脹排氣。' },
+            { name: '第二段：主力萃取', start: 35, end: 90, add: s2, tip: '由中心向外穩定畫圓注水，建立主要酸甜風味。' },
+            { name: '第三段：收尾補水', start: 90, end: 145, add: s3, tip: '小水流中心注水補齊總水量，待滴濾完畢。' },
+          ];
+        },
+      },
+      {
+        id: 'iced',
+        name: '日式急凍冰手沖',
+        tag: '清爽果香',
+        desc: '下壺先放 40% 冰塊，以 60% 熱水高濃度萃取並瞬間鎖香。',
+        defaultRatio: 15,
+        defaultTemp: 93,
+        grind: '中細研磨',
+        isIced: true,
+        buildSteps: (hotWater) => {
+          const s1 = Math.round(hotWater * 0.25);
+          const s2 = Math.round(hotWater * 0.4);
+          const s3 = hotWater - s1 - s2;
+          return [
+            { name: '第一段：高濃悶蒸', start: 0, end: 40, add: s1, tip: '確認下壺已放入冰塊，均勻浸濕較細的咖啡粉層。' },
+            { name: '第二段：慢速萃取', start: 40, end: 85, add: s2, tip: '以較慢水流繞圈注入，提升前段萃取率與甜度。' },
+            { name: '第三段：尾段注水與搖冰', start: 85, end: 135, add: s3, tip: '滴濾完成後輕搖下壺讓咖啡液充分降溫融冰。' },
+          ];
+        },
+      },
+    ];
+
+    // 2. Brewing Log Constants & Sample Data
+    const LOG_STORAGE_KEY = 'coffee_lab_logs_v2';
+
+    const FLAVOR_OPTIONS = [
+      '茉莉花香', '柑橘', '莓果', '水蜜桃', '熱帶水果', '蜂蜜',
+      '焦糖', '烤堅果', '黑巧克力', '烏龍茶感', '草本香料', '乾淨回甘',
+    ];
+
+    const SAMPLE_LOGS = [
+      {
+        id: 'sample-1',
+        date: '2026-12-01',
+        bean: '台灣 嘉義阿里山 鄒築園 SL34 水洗',
+        roast: '淺中焙',
+        process: '水洗',
+        dripper: 'Hario V60',
+        grinder: '1Zpresso K-Ultra 7.0',
+        dose: 15,
+        water: 240,
+        temp: 92,
+        time: '02:15',
+        rating: 5,
+        flavors: ['烏龍茶感', '蜂蜜', '柑橘', '乾淨回甘'],
+        notes: '採用標準三段式注水，前段柑橘與高山茶韻非常清晰，放涼後蜂蜜甜感更明顯。下次可嘗試調細 0.2 格觀察醇厚度變化。',
+      },
+      {
+        id: 'sample-2',
+        date: '2026-11-28',
+        bean: '衣索比亞 耶加雪菲 科契爾 日曬',
+        roast: '淺焙',
+        process: '日曬',
+        dripper: 'Origami 摺紙',
+        grinder: 'Comandante C40 24格',
+        dose: 15,
+        water: 225,
+        temp: 91,
+        time: '02:45',
+        rating: 4,
+        flavors: ['莓果', '水蜜桃', '茉莉花香'],
+        notes: '粕谷哲 4:6 法，莓果與水蜜桃香氣奔放，但尾段略帶一點點發酵澀感，下次水溫可降到 90°C。',
+      },
+    ];
+
+    // 3. Gear Data (Grinders & Drippers)
+    const GRIND_METHODS = [
+      { id: 'all', label: '全部方式', left: 0, width: 100, range: '200–1200µm' },
+      { id: 'espresso', label: '義式濃縮', left: 0, width: 18, range: '200–350µm' },
+      { id: 'aero', label: '愛樂壓 / 摩卡壺', left: 18, width: 20, range: '350–550µm' },
+      { id: 'v60', label: '手沖 V60 (淺焙)', left: 38, width: 22, range: '600–800µm' },
+      { id: 'flat', label: '平底濾杯 / 中深焙', left: 56, width: 22, range: '750–950µm' },
+      { id: 'french', label: '法壓壺 / 冷萃', left: 76, width: 24, range: '1000–1200µm' },
+    ];
+
+    const GRINDERS = [
+      { name: 'Comandante C40 (MK4)', unit: '退格數 (Clicks)', espresso: '8–12 格', aero: '16–20 格', v60: '22–26 格', flat: '25–29 格', french: '30–36 格' },
+      { name: '1Zpresso K-Ultra', unit: '外調數字 (1圈=10)', espresso: '2.5–3.8', aero: '5.0–6.2', v60: '6.5–7.8', flat: '7.5–8.5', french: '8.8–10.0' },
+      { name: '1Zpresso ZP6 Special', unit: '外調數字 (手沖專用)', espresso: '不建議', aero: '3.2–4.2', v60: '4.5–5.5', flat: '5.2–6.0', french: '6.0–7.0' },
+      { name: '1Zpresso J-Ultra', unit: '外調圈數.格 (義式專用)', espresso: '1.1.0–1.5.0', aero: '2.0.0–2.4.0', v60: '2.8.0–3.4.0', flat: '3.3.0–3.8.0', french: '4.0.0–4.6.0' },
+      { name: '泰摩 Timemore C3', unit: '退格數 (Clicks)', espresso: '7–9 格', aero: '12–14 格', v60: '15–18 格', flat: '18–20 格', french: '22–26 格' },
+      { name: 'Fellow Ode Gen 2', unit: '刻度數字 (1–11)', espresso: '不建議', aero: '3–4.2', v60: '4.2–6', flat: '5.2–7', french: '8–10' },
+      { name: '小飛馬 600N (鬼齒/平刀)', unit: '刻度盤 (1–8)', espresso: '1–1.5 (勉強)', aero: '2.5–3', v60: '3.5–4.5', flat: '4–5', french: '6–7.5' },
+      { name: 'Niche Zero', unit: '無段刻度 (0–50)', espresso: '12–20', aero: '28–35', v60: '38–46', flat: '44–50', french: '50+ (過圈)' },
+    ];
+
+    const DRIPPERS = [
+      {
+        name: 'Hario V60',
+        shape: '錐形 60° · 螺旋肋骨 · 大單孔',
+        speed: '快（可控性高）',
+        flavor: '花果香氣揚升、酸質明亮立體、層次分明',
+        roast: '淺焙 / 淺中焙單品首選',
+        tip: '大圓孔讓流速高度受手法與研磨影響，透過調整水流大小即可創造豐富風味變化。',
+      },
+      {
+        name: 'Kalita Wave 蛋糕濾杯',
+        shape: '平底梯形 · 波浪濾紙 · 底部三小孔',
+        speed: '中（穩定均勻）',
+        flavor: '甜感紮實、圓潤厚實、酸甜極為平衡',
+        roast: '淺中焙 / 中焙 / 蜜處理',
+        tip: '平底設計讓粉層厚度均勻、容錯率極高，非常適合新手或追求穩定甜感的日常出杯。',
+      },
+      {
+        name: 'Origami 摺紙濾杯',
+        shape: '錐形 20 道深摺紋 · 大開口',
+        speed: '極快（可換平底濾紙）',
+        flavor: '高乾淨度、甜美通透、兼具 V60 與蛋糕優點',
+        roast: '淺焙花果 / 藝伎 / 日曬',
+        tip: '搭配錐形濾紙流速極快適合拉高香氣；換搭蛋糕濾紙則能轉為圓潤甜美，一機雙用！',
+      },
+      {
+        name: 'Kono 名門濾杯',
+        shape: '錐形 · 下半部短肋骨 · 密合排氣',
+        speed: '慢（半浸泡感）',
+        flavor: '醇厚度高、奶油滑順感、焦糖與木質甜韻',
+        roast: '中焙 / 中深焙 / 曼特寧',
+        tip: '上半部無肋骨讓濾紙貼壁形成微負壓，適合點滴或小水流中心注水，口感飽滿不單薄。',
+      },
+      {
+        name: 'Clever 聰明濾杯',
+        shape: '梯形 · 底部止水閥（浸泡＋過濾）',
+        speed: '全浸泡後釋放',
+        flavor: '穩定度 100%、乾淨飽滿、不怕控水失誤',
+        roast: '全焙度皆宜',
+        tip: '先倒水再倒粉可大幅減少細粉堵塞止水閥，浸泡約 2 分鐘後放上分享壺即可輕鬆出好咖啡。',
+      },
+      {
+        name: 'Hario Switch 浸漬濾杯',
+        shape: 'V60 玻璃錐形 ＋ 底部鋼珠開關',
+        speed: '自由切換濾泡 / 浸泡',
+        flavor: '可玩性最高，兼顧手沖香氣與浸泡甜感',
+        roast: '全焙度（特別適合粕谷哲惡魔配方）',
+        tip: '前段開啟閥門用高溫做濾泡帶出花果香，後段關閉閥門用低溫浸泡補齊甜度與醇厚度！',
+      },
+    ];
+
+    const OTHER_BREW_METHODS = [
+      {
+        name: '冷萃 / 冰滴咖啡',
+        ratio: '粉水比 1 : 8 – 1 : 12',
+        time: '12 – 18 小時 (低溫 4°C)',
+        grind: '粗研磨（約法壓壺等級）',
+        flavor: '低酸度、圓潤順口、可可與堅果甜感突出，不易出現高溫萃取的苦澀。',
+        tip: '冷水萃取速度慢，避免過細研磨造成過濾困難或雜味；萃取完可依喜好加冰或牛奶稀釋。',
+      },
+      {
+        name: '愛樂壓 AeroPress',
+        ratio: '粉水比 1 : 11 – 1 : 15',
+        time: '1:15 – 2:00（含下壓 20–30 秒）',
+        grind: '中細～中研磨',
+        flavor: '兼具浸泡甜感與輕微壓力醇厚度，操作彈性極大，適合旅行與快速實驗。',
+        tip: '下壓時保持穩定均勻力道，聽到「嘶嘶」排氣聲就停手，不要硬壓到底以免擠出苦澀尾水。',
+      },
+      {
+        name: '摩卡壺 Moka Pot',
+        ratio: '粉槽裝滿（約 15–20g），下壺水位低於洩壓閥',
+        time: '4 – 6 分鐘（中火轉小火）',
+        grind: '細～中細研磨（略粗於義式）',
+        flavor: '介於義式濃縮與手沖之間，口感濃郁厚實、帶有明顯焦糖與可可調性。',
+        tip: '下壺可先放溫熱水縮短加熱時間，出液變白或出現大量氣泡時即可離火冷卻下壺止萃。',
+      },
+      {
+        name: '法壓壺 French Press',
+        ratio: '粉水比 1 : 15 – 1 : 16',
+        time: '浸泡 4 分鐘後壓下濾網',
+        grind: '粗研磨（避免細粉穿過金屬網）',
+        flavor: '金屬濾網保留油脂與微細懸浮物，口感最厚重飽滿、圓潤溫暖。',
+        tip: '壓下濾網後建議立刻將咖啡液倒入溫熱杯中，避免繼續浸泡導致過度萃取變苦。',
+      },
+      {
+        name: '虹吸壺 Syphon',
+        ratio: '粉水比 1 : 14 – 1 : 16',
+        time: '加熱上升＋攪拌浸泡約 60–75 秒',
+        grind: '中～中細研磨',
+        flavor: '利用蒸氣壓力與真空回流萃取，香氣揚升度高、口感乾淨且具戲劇性觀賞感。',
+        tip: '下壺水沸騰後再裝上下壺，攪拌時輕柔均勻，移開熱源後讓咖啡液自然回流至下壺。',
+      },
+    ];
+
+    // 4. Green Beans Data (13 Origins with real Lat/Lng, 8 Processes, 15 Varieties)
+    const ORIGIN_REGIONS = [
+      { id: 'all', label: '全部產區 (13)' },
+      { id: 'asia', label: '亞洲與台灣' },
+      { id: 'africa', label: '非洲' },
+      { id: 'americas', label: '中南美洲' },
+    ];
+
+    const ORIGINS = [
+      {
+        id: 'taiwan',
+        name: '台灣 Taiwan',
+        region: 'asia',
+        regionLabel: '亞洲',
+        subRegions: '嘉義阿里山、雲林古坑、南投魚池、屏東大武山',
+        altitude: '600 – 1,600m',
+        lat: 23.47,
+        lng: 120.73,
+        varieties: 'SL34、鐵比卡、藝伎、紫葉',
+        flavors: ['高山烏龍茶韻', '蜂蜜甜感', '柑橘花香', '乾淨回甘'],
+        desc: '位處北回歸線黃金咖啡帶北緣，結合台灣精細農業與發酵技術，阿里山與大武山精品批次屢屢在國際盃測奪冠。',
+        mapQuery: 'Alishan+Coffee+Chiayi+Taiwan',
+      },
+      {
+        id: 'ethiopia',
+        name: '衣索比亞 Ethiopia',
+        region: 'africa',
+        regionLabel: '非洲',
+        subRegions: '耶加雪菲、西達摩、古吉 (Guji)',
+        altitude: '1,700 – 2,200m',
+        lat: 6.16,
+        lng: 38.21,
+        varieties: '衣索比亞原生種 (Heirloom)、74110 / 74158',
+        flavors: ['茉莉花香', '佛手柑', '水蜜桃', '藍莓果醬'],
+        desc: '阿拉比卡咖啡的起源地，擁有數千種未完全分類的原生品種，是全球花香與明亮果酸最具代表性的產國。',
+        mapQuery: 'Yirgacheffe+Ethiopia',
+      },
+      {
+        id: 'kenya',
+        name: '肯亞 Kenya',
+        region: 'africa',
+        regionLabel: '非洲',
+        subRegions: '涅里 (Nyeri)、奇里亞加、基安布',
+        altitude: '1,500 – 2,100m',
+        lat: -0.42,
+        lng: 36.95,
+        varieties: 'SL28、SL34、Ruiru 11',
+        flavors: ['黑醋栗', '烏梅', '紅葡萄柚', '飽滿多汁'],
+        desc: '獨特的「肯亞式 72 小時雙重水洗」搭配火山紅土與 SL28/SL34 品種，造就極致立體的莓果酸質與糖漿感。',
+        mapQuery: 'Nyeri+Kenya',
+      },
+      {
+        id: 'rwanda',
+        name: '盧安達 Rwanda',
+        region: 'africa',
+        regionLabel: '非洲',
+        subRegions: '尼亞馬謝凱、基伍湖周邊 (Lake Kivu)',
+        altitude: '1,600 – 2,000m',
+        lat: -2.05,
+        lng: 29.35,
+        varieties: '紅波旁 (Red Bourbon)',
+        flavors: ['紅蘋果', '紅茶香氣', '焦糖甜感', '香料尾韻'],
+        desc: '有「千丘之國」美稱，高海拔火山土壤孕育出甜度極高、酸質圓潤如紅茶般的優雅波旁風味。',
+        mapQuery: 'Lake+Kivu+Rwanda',
+      },
+      {
+        id: 'panama',
+        name: '巴拿馬 Panama',
+        region: 'americas',
+        regionLabel: '中南美洲',
+        subRegions: '波奎特 (Boquete)、沃肯 (Volcán)',
+        altitude: '1,400 – 1,900m',
+        lat: 8.78,
+        lng: -82.44,
+        varieties: '藝伎 (Geisha)、卡杜艾、帕卡瑪拉',
+        flavors: ['白色花朵', '佛手柑', '蜂蜜檸檬', '絲滑茶感'],
+        desc: '巴魯火山微氣候成就了舉世聞名的「翡翠莊園藝伎（Geisha）」，是精品咖啡拍賣會的最高殿堂。',
+        mapQuery: 'Boquete+Panama',
+      },
+      {
+        id: 'colombia',
+        name: '哥倫比亞 Colombia',
+        region: 'americas',
+        regionLabel: '中南美洲',
+        subRegions: '薇拉 (Huila)、考卡、托利馬、金迪奧',
+        altitude: '1,400 – 2,000m',
+        lat: 2.53,
+        lng: -75.52,
+        varieties: '粉紅波旁、卡杜拉、席德拉、藝伎',
+        flavors: ['焦糖堅果', '熱帶水果', '紅糖甜感', '多變實驗發酵'],
+        desc: '全球水洗阿拉比卡最大產國，近年更是厭氧、熱衝擊、酵母發酵與粉紅波旁等稀有品種的創新中心。',
+        mapQuery: 'Huila+Colombia',
+      },
+      {
+        id: 'guatemala',
+        name: '瓜地馬拉 Guatemala',
+        region: 'americas',
+        regionLabel: '中南美洲',
+        subRegions: '安提瓜 (Antigua)、薇薇特南果',
+        altitude: '1,400 – 1,900m',
+        lat: 14.56,
+        lng: -90.73,
+        varieties: '波旁、鐵比卡、卡杜拉、帕卡瑪拉',
+        flavors: ['黑巧克力', '烤杏仁', '微煙燻甜感', '青蘋果酸'],
+        desc: '境內多座活火山造就肥沃火山灰土壤，風味兼具明亮果酸與紮實的可可堅果甜度，手沖義式皆宜。',
+        mapQuery: 'Antigua+Guatemala',
+      },
+      {
+        id: 'costarica',
+        name: '哥斯大黎加 Costa Rica',
+        region: 'americas',
+        regionLabel: '中南美洲',
+        subRegions: '塔拉珠 (Tarrazú)、中央谷地、西部谷地',
+        altitude: '1,300 – 1,800m',
+        lat: 9.66,
+        lng: -84.02,
+        varieties: '卡杜拉、卡杜艾、薇拉沙奇 (Villa Sarchi)',
+        flavors: ['蜂蜜甜桃', '焦糖布丁', '柔和柑橘', '極高乾淨度'],
+        desc: '中美洲「蜜處理（黃/紅/黑蜜）」技術最成熟的國度，微處理廠制度讓豆子甜感飽滿且乾淨度極高。',
+        mapQuery: 'Tarrazu+Costa+Rica',
+      },
+      {
+        id: 'brazil',
+        name: '巴西 Brazil',
+        region: 'americas',
+        regionLabel: '中南美洲',
+        subRegions: '米納斯吉拉斯、摩吉安納、喜拉朵',
+        altitude: '800 – 1,300m',
+        lat: -19.92,
+        lng: -46.50,
+        varieties: '黃波旁、新世界 (Mundo Novo)、卡杜艾',
+        flavors: ['烤花生堅果', '牛奶巧克力', '奶油醇厚', '低酸滑順'],
+        desc: '全球最大咖啡產國（佔比約 1/3），低酸度、高甜感與厚實堅果可可調性，是義式配方豆不可或缺的基底。',
+        mapQuery: 'Minas+Gerais+Brazil',
+      },
+      {
+        id: 'jamaica',
+        name: '牙買加 Jamaica',
+        region: 'americas',
+        regionLabel: '中南美洲',
+        subRegions: '藍山山脈 (Blue Mountains)',
+        altitude: '900 – 1,700m',
+        lat: 18.05,
+        lng: -76.60,
+        varieties: '藍山鐵比卡 (Typica)',
+        flavors: ['極致平衡', '淡雅花香', '絲滑回甘', '無雜味苦澀'],
+        desc: '雲霧繚繞的藍山法定產區，以木桶裝運聞名，酸甜苦醇達到極致柔順平衡，是經典奢華代表。',
+        mapQuery: 'Blue+Mountains+Jamaica',
+      },
+      {
+        id: 'yemen',
+        name: '葉門 Yemen',
+        region: 'asia',
+        regionLabel: '中東／亞洲',
+        subRegions: '摩卡港、馬塔里 (Mattari)、哈拉茲',
+        altitude: '1,600 – 2,300m',
+        lat: 15.10,
+        lng: 43.75,
+        varieties: '葉門古老原生種 (Yemenia / Mocha)',
+        flavors: ['紅酒發酵香', '黑可可', '肉桂豆蔻香料', '狂野果乾'],
+        desc: '史上最早商業種植咖啡的古老產區，「摩卡」之名源自其港口，全程日曬帶來神秘濃郁的香料與酒香。',
+        mapQuery: 'Haraz+Yemen',
+      },
+      {
+        id: 'indonesia',
+        name: '印尼 Indonesia',
+        region: 'asia',
+        regionLabel: '亞洲',
+        subRegions: '蘇門答臘（曼特寧）、爪哇、蘇拉威西',
+        altitude: '1,100 – 1,600m',
+        lat: 4.62,
+        lng: 96.84,
+        varieties: '鐵比卡、卡提姆、阿比西尼亞',
+        flavors: ['雪松木質', '草本藥草', '黑巧克力', '濃郁奶油感'],
+        desc: '獨特的「濕刨法（Giling Basah）」讓曼特寧擁有極低酸度與如糖漿般厚重的醇厚度，深受深焙愛好者喜愛。',
+        mapQuery: 'Aceh+Sumatra+Indonesia',
+      },
+      {
+        id: 'yunnan',
+        name: '中國雲南 Yunnan',
+        region: 'asia',
+        regionLabel: '亞洲',
+        subRegions: '保山、普洱、孟連、臨滄',
+        altitude: '1,100 – 1,800m',
+        lat: 22.78,
+        lng: 100.97,
+        varieties: '卡提姆 (Catimor)、鐵比卡、波旁、藝伎',
+        flavors: ['黑糖焦糖', '普洱茶韻', '熟果甜香', '堅果可可'],
+        desc: '近年精品化進步最快的亞洲產區，高海拔小農導入厭氧與蜜處理後，展現出獨特的茶感與熟果甜味。',
+        mapQuery: 'Puer+Yunnan+China',
+      },
+    ];
+
+    const PROCESSES = [
+      {
+        name: '水洗處理法 (Washed)',
+        badge: '最乾淨明亮',
+        steps: '去果皮果肉 → 水槽發酵去除果膠 → 清水洗淨 → 乾燥至含水率 10–12%。',
+        flavor: '風味最能忠實呈現產區風土與品種本質，酸質清脆明亮、口感乾淨通透。',
+        risk: '耗水量大；發酵池若時間過長會出現過發酵酸敗味。',
+        bars: { acid: 90, sweet: 70, body: 55, clean: 95 },
+      },
+      {
+        name: '日曬處理法 (Natural)',
+        badge: '奔放果香甜',
+        steps: '整顆成熟咖啡櫻桃直接鋪於高架床日曬 2–4 週，定時翻動，最後脫去乾燥果皮。',
+        flavor: '果肉糖分充分滲透至生豆，呈現奔放的莓果、熱帶水果、酒釀甜香與飽滿厚實感。',
+        risk: '乾燥不均容易發霉或產生土味、過熟腐果味，極考驗氣候與翻豆人力。',
+        bars: { acid: 65, sweet: 92, body: 88, clean: 68 },
+      },
+      {
+        name: '蜜處理法 (Honey：白/黃/紅/黑蜜)',
+        badge: '甜感與平衡',
+        steps: '去除果皮，保留不同比例的黏稠果膠直接乾燥。留存果膠越少越接近水洗（白/黃蜜），越多越接近日曬（紅/黑蜜）。',
+        flavor: '兼具水洗的乾淨度與日曬的濃郁甜感，常有蜂蜜、水蜜桃、焦糖與柔和果酸。',
+        risk: '紅蜜與黑蜜翻動頻率低、乾燥時間長，控溫不當容易產生微澀發酵感。',
+        bars: { acid: 76, sweet: 88, body: 78, clean: 80 },
+      },
+      {
+        name: '厭氧發酵 (Anaerobic)',
+        badge: '濃郁酒香特調',
+        steps: '將去皮或帶果咖啡豆放入無氧密閉不鏽鋼桶，利用乳酸菌等厭氧菌於控溫環境發酵 24–120 小時再乾燥。',
+        flavor: '酸甜極具爆發力，帶有鮮明的肉桂香料、百香果、優格乳酸或威士忌酒香。',
+        risk: '過度發酵會掩蓋產區原有風土，出現刺鼻醋酸或「過度加工」的單一調性。',
+        bars: { acid: 84, sweet: 90, body: 85, clean: 72 },
+      },
+      {
+        name: '濕刨法 (Wet-Hulled / Giling Basah)',
+        badge: '印尼曼特寧專屬',
+        steps: '去果皮短暫發酵後，在生豆含水率仍高達 30–35% 時即強行刨除羊皮層，再裸豆曬乾。',
+        flavor: '酸度極低，帶來標誌性的雪松木質、草本香料、黑巧克力與極度濃郁厚實的糖漿口感。',
+        risk: '生豆外觀容易破裂呈深藍綠色，瑕疵豆比例較高，需要多次人工手選。',
+        bars: { acid: 35, sweet: 72, body: 96, clean: 60 },
+      },
+      {
+        name: '二氧化碳浸漬法 (Carbonic Maceration)',
+        badge: '借鏡紅酒工藝',
+        steps: '整顆完整咖啡櫻桃放入密閉槽並注入高壓 CO₂ 排空氧氣，果實由內而外進行溫和的細胞內發酵。',
+        flavor: '比一般厭氧更細緻優雅，呈現香檳氣泡感、玫瑰花香、覆盆莓與絲絨般酒漬水果韻味。',
+        risk: '設備與控溫成本高，發酵壓力與時間需極精準監控。',
+        bars: { acid: 85, sweet: 90, body: 82, clean: 84 },
+      },
+      {
+        name: '酵母與熱衝擊處理 (Yeast / Thermal Shock)',
+        badge: '哥倫比亞尖端實驗',
+        steps: '添加特定釀酒酵母引導定向發酵；或以熱水（約 40–50°C）與冷水交替沖洗（熱衝擊）鎖住芳香分子。',
+        flavor: '香氣辨識度極高，常出現草莓牛奶、荔枝、玫瑰軟糖、水蜜桃茶等驚豔奔放風味。',
+        risk: '常被討論是否屬於「加味（Infused）」邊緣；手沖時水溫建議略降（88–90°C）避免苦澀。',
+        bars: { acid: 82, sweet: 94, body: 78, clean: 82 },
+      },
+      {
+        name: '低因處理法 (Swiss Water / 甘蔗 EA)',
+        badge: '夜間安心享飲',
+        steps: '瑞士水洗法以活性碳與飽和咖啡液滲透去除 99.9% 咖啡因；甘蔗 EA 法則以天然發酵乙酸乙酯萃取咖啡因。',
+        flavor: '現代精品低因豆（特別是哥倫比亞甘蔗低因）保留了極佳的焦糖、堅果與柑橘甜感，風味幾乎不打折。',
+        risk: '生豆結構較多孔脆弱，烘豆時上色速度極快，容易過度烘焙產生焦苦。',
+        bars: { acid: 68, sweet: 82, body: 70, clean: 86 },
+      },
+    ];
+
+    const VARIETIES = [
+      { name: '藝伎 / 瑰夏 (Geisha)', badge: '精品之王', origin: '衣索比亞發現 · 巴拿馬成名', desc: '極致優雅的茉莉花、佛手柑、柑橘與絲滑高山茶韻，香氣層次與乾淨度堪稱精品咖啡天花板。' },
+      { name: '鐵比卡 (Typica)', badge: '古老貴族', origin: '阿拉比卡最古老原始品種之一', desc: '杯測表現極為純淨高雅，帶淡雅花香與清甜回甘（牙買加藍山、台灣阿里山經典代表），但產量低易染病。' },
+      { name: '波旁 (Bourbon)', badge: '甜感經典', origin: '法屬留尼旺島（波旁島）', desc: '鐵比卡自然突變種，果實有紅、黃、橘三色，以飽滿的焦糖、巧克力與熟果甜感著稱。' },
+      { name: '粉紅波旁 (Pink Bourbon)', badge: '哥倫比亞明星', origin: '哥倫比亞薇拉產區', desc: '兼具紅黃波旁基因與衣索比亞原生血統，帶有迷人的粉紅葡萄柚、玫瑰花茶、水蜜桃與蜂蜜甜感。' },
+      { name: 'SL28 / SL34', badge: '肯亞＆台灣王者', origin: '1930s 肯亞 Scott Labs 培育', desc: '擁有炸裂般多汁的黑醋栗、烏梅與柑橘酸甜，在台灣阿里山種植更展現出驚人的高山茶韻與甜感！' },
+      { name: '帕卡瑪拉 (Pacamara)', badge: '巨豆奇香', origin: '薩爾瓦多人工雜交培育', desc: '由象豆與帕卡斯雜交而成，豆粒極大，風味獨具一格，常有奶油、花香、草本香料與明亮熱帶果酸。' },
+      { name: '卡杜拉 / 卡杜艾 (Caturra / Catuai)', badge: '中美洲主力', origin: '巴西培育之波旁矮生變種', desc: '植株矮小易採收且抗風，展現清爽柑橘酸質與平衡的烤堅果、焦糖甜度，是高 CP 值單品主力。' },
+      { name: '象豆 (Maragogype)', badge: '超大豆粒', origin: '巴西巴伊亞州突變種', desc: '鐵比卡自然突變的巨型豆種，豆身是一般豆的 1.5–2 倍，口感柔和圓潤、帶有淡雅花果與堅果甜香。' },
+      { name: '台灣紫葉 (Purple Leaf)', badge: '台灣特色', origin: '台灣在地選育變種', desc: '嫩葉呈現獨特紫紅色澤，在阿里山與南投產區表現優異，帶有溫潤的紅糖、烏龍茶香與花果甜韻。' },
+      { name: '席德拉 (Sidra)', badge: '比賽常勝軍', origin: '厄瓜多與哥倫比亞', desc: '帶有波旁與衣索比亞血統，近年屢登世界咖啡師大賽舞台，呈現鮮明覆盆莓、花香與濃郁糖漿感。' },
+      { name: '尖身波旁 (Laurina)', badge: '天然低咖啡因', origin: '留尼旺島自然突變', desc: '豆型細長尖銳，天然咖啡因含量僅約 0.6%（一般阿拉比卡的一半），口感極為輕盈細緻、花甜柔和。' },
+      { name: '尤金諾伊德斯 (Eugenioides)', badge: '阿拉比卡親本', origin: '東非稀有古老樹種', desc: '阿拉比卡的雙親之一，幾乎沒有苦味與尖酸，喝起來像在喝天然代糖水、麥芽牛奶與清甜果茶！' },
+      { name: '馬拉卡杜拉 (Maracaturra)', badge: '果香巨豆', origin: '尼加拉瓜 / 巴西自然雜交', desc: '象豆與卡杜拉的自然雜交種，兼具大顆豆身與鮮明的蘋果、桃子酸甜及厚實奶油口感。' },
+      { name: '爪哇 (Java)', badge: '抗病花香', origin: '衣索比亞經印尼傳入中美洲', desc: '長型豆身，原本在印尼栽種，近年於巴拿馬與尼加拉瓜發光，帶有優雅的白花、蜂蜜與柑橘茶感。' },
+      { name: '新世界 (Mundo Novo)', badge: '巴西高產基石', origin: '巴西自然雜交（蘇門答臘×紅波旁）', desc: '產量高、抗病力強，口感溫潤低酸、帶有濃郁巧克力與烤堅果甜感，是巴西精品與義式配方基石。' },
+    ];
+
+    // 5. Roasting Data
+    const ROAST_LEVELS = [
+      {
+        name: '極淺 / 淺焙',
+        en: 'Light Roast',
+        color: '#C68B59',
+        temp: '192°C – 198°C',
+        crack: '一爆初～一爆中下豆',
+        waterTemp: '92°C – 95°C',
+        bars: { acid: 92, sweet: 78, body: 50, bitter: 18 },
+        desc: '最大程度保留產區風土、花香與明亮果酸，豆表乾燥無油光，適合手沖單品細品層次。',
+      },
+      {
+        name: '淺中焙',
+        en: 'Light-Medium',
+        color: '#A66A3E',
+        temp: '198°C – 205°C',
+        crack: '一爆結束前後下豆',
+        waterTemp: '90°C – 93°C',
+        bars: { acid: 76, sweet: 88, body: 68, bitter: 32 },
+        desc: '精品手沖最受歡迎的黃金區間！果酸轉為圓潤柔和，同時焦糖化帶出飽滿蜂蜜與核果甜感。',
+      },
+      {
+        name: '中焙',
+        en: 'Medium Roast',
+        color: '#7F4B2A',
+        temp: '205°C – 212°C',
+        crack: '一爆結束後至二爆前',
+        waterTemp: '88°C – 91°C',
+        bars: { acid: 55, sweet: 90, body: 80, bitter: 50 },
+        desc: '酸甜苦醇達到絕佳平衡，展現烤榛果、焦糖、牛奶巧克力香氣，手沖與現代精品義式皆適用。',
+      },
+      {
+        name: '中深焙',
+        en: 'Medium-Dark',
+        color: '#552E18',
+        temp: '213°C – 220°C',
+        crack: '進入二爆初期下豆',
+        waterTemp: '84°C – 88°C',
+        bars: { acid: 32, sweet: 74, body: 92, bitter: 72 },
+        desc: '豆表開始泛出細微油光，口感厚重濃郁，帶有黑巧克力、焦糖苦甜與堅果油脂感，極適合搭配牛奶。',
+      },
+      {
+        name: '深焙',
+        en: 'Dark Roast',
+        color: '#32190D',
+        temp: '221°C – 230°C',
+        crack: '二爆密集後下豆',
+        waterTemp: '80°C – 85°C',
+        bars: { acid: 15, sweet: 52, body: 96, bitter: 92 },
+        desc: '豆表烏黑油亮，烘焙煙燻與炭烤可可風味主導，幾乎無酸度，適合傳統義式、冰滴或日式法蘭絨。',
+      },
+    ];
+
+    const ROAST_MILESTONES = [
+      { id: 0, x: 65, y: 95, time: '0:00', temp: '190°C (爐溫)', name: '1. 入豆 (Charge)', phase: '脫水期', desc: '將常溫生豆投入已預熱的烘豆機滾筒中，高溫熱能開始迅速接觸生豆表面。' },
+      { id: 1, x: 130, y: 218, time: '1:25', temp: '95°C', name: '2. 回溫點 (Turning Point)', phase: '脫水期', desc: '冷生豆吸收滾筒熱量，豆溫探針降至最低點後開始反彈回升，代表熱平衡點建立。' },
+      { id: 2, x: 295, y: 145, time: '4:45', temp: '150°C', name: '3. 轉黃點 (Yellowing)', phase: '脫水結束', desc: '生豆水分大幅蒸發，顏色由青綠轉為淡黃，聞起來像青草轉為烤吐司與稻草香。' },
+      { id: 3, x: 380, y: 108, time: '6:30', temp: '175°C', name: '4. 梅納反應與焦糖化', phase: '梅納反應期', desc: '胺基酸與還原糖劇烈反應生成數百種芳香化合物，蔗糖開始焦糖化並轉為淺褐色。' },
+      { id: 4, x: 465, y: 86, time: '8:10', temp: '195°C', name: '5. 一爆 (First Crack)', phase: '進入發展期', desc: '豆內水蒸氣與二氧化碳壓力衝破細胞壁，發出類似爆米花的清脆聲響，體積顯著膨脹。' },
+      { id: 5, x: 555, y: 63, time: '9:55', temp: '207°C', name: '6. 發展期 (Development)', phase: '決定焙度', desc: '一爆至下豆的黃金時間（DTR 發展時間比約 15–22%），精準控制酸度與焦糖甜感的平衡。' },
+      { id: 6, x: 645, y: 45, time: '11:40', temp: '222°C', name: '7. 二爆 (Second Crack)', phase: '深焙區間', desc: '細胞壁纖維碳化破裂，發出細碎密集的噼啪聲，油脂湧向豆表，風味轉向黑巧與炭烤。' },
+    ];
+
+    // 6. Espresso Data (Troubleshooter + 18 Drinks)
+    const TROUBLESHOOT_DATA = [
+      {
+        id: 'fast',
+        label: '流速過快・偏尖酸',
+        badge: '萃取不足 (Under)',
+        symptom: '不到 20 秒就流出 36g，油脂顏色蒼白稀薄，入口尖酸、水感重、尾韻短。',
+        causes: ['研磨度太粗，水流阻力不夠', '粉量過少或填壓不確實', '萃取水溫偏低（特別是淺焙豆）'],
+        fixes: ['將磨豆機刻度「調細 1–2 格」', '確認粉量精準（如 18g）並確實水平壓實', '淺焙豆可提高水溫至 93–94°C 或拉長粉液比至 1:2.2–2.5'],
+      },
+      {
+        id: 'slow',
+        label: '流速過慢・苦澀焦重',
+        badge: '過度萃取 (Over)',
+        symptom: '超過 35–40 秒才流完，甚至一滴一滴滲出，入口濃烈苦澀、鎖喉、帶有焦炭雜味。',
+        causes: ['研磨度太細，水流幾乎無法穿透粉餅', '粉量過多塞滿粉碗頂住分水網', '水溫過高（深焙豆容易焦苦）'],
+        fixes: ['將磨豆機刻度「調粗 1–2 格」', '減少 0.5–1g 粉量，保留粉餅膨脹空間', '中深焙豆水溫可降至 88–90°C，或縮短比例至 1:1.6–1.8'],
+      },
+      {
+        id: 'channeling',
+        label: '無底把手噴濺・空洞',
+        badge: '通道效應 (Channeling)',
+        symptom: '萃取液從無底把手四處噴射或流速忽快忽慢，喝起來「又酸又苦」、層次混雜。',
+        causes: ['咖啡粉結塊未打散，粉餅密度不均', '填壓歪斜，水流從較薄的一側衝破通道', '敲擊把手導致粉餅與粉碗邊緣出現縫隙'],
+        fixes: ['使用 WDT 佈粉針從底部畫圈打散所有結塊', '填壓前勿重敲把手，下壓時保持手腕完全水平', '開啟 4–6 秒低壓預浸泡，讓粉餅均勻膨脹密合'],
+      },
+      {
+        id: 'nocrema',
+        label: '油脂稀薄・沒香氣',
+        badge: '豆況 / 新鮮度問題',
+        symptom: '流速與時間正常，但表面幾乎沒有 Crema（油脂）或幾秒內迅速消散，風味平淡。',
+        causes: ['咖啡豆存放過久（超過 1.5–2 個月），二氧化碳已排光', '極淺焙手沖豆本身油脂與排氣量較少', '研磨後放置太久才萃取'],
+        fixes: ['選用烘豆後 7–30 天內的義式新鮮熟豆', '現磨現萃，避免磨完粉在空氣中暴露過久', '若使用極淺焙豆，可搭配較高粉液比（1:2.5）追求甜感而非厚油脂'],
+      },
+      {
+        id: 'sourbitter',
+        label: '又酸又苦・雜味重',
+        badge: '萃取不均 / 粉質問題',
+        symptom: '入口先感到刺鼻尖酸，吞下後舌根又殘留強烈乾澀苦味，兩種極端同時存在。',
+        causes: ['典型「通道效應」造成局部過萃、局部萃不足', '磨豆機刀盤老舊或細粉過多', '咖啡豆養豆不足（剛烘好 1–3 天內二氧化碳過多阻礙萃取）'],
+        fixes: ['落實 WDT 佈粉與水平填壓，先排除通道效應', '義式豆建議養豆至少 7–14 天再上機', '檢查磨豆機刀盤清潔與同心度'],
+      },
+    ];
+
+    const DRINK_CATEGORIES = [
+      { id: 'all', label: '全部 (18)' },
+      { id: 'black', label: '黑咖啡系 (6)' },
+      { id: 'milk', label: '經典奶咖 (7)' },
+      { id: 'specialty', label: '特調與甜點 (5)' },
+    ];
+
+    const DRINKS = [
+      // BLACK (6)
+      {
+        id: 'espresso',
+        name: '濃縮咖啡',
+        en: 'Espresso',
+        cat: 'black',
+        ratio: '18g 粉 → 36g 液 (1:2)',
+        sizeTemp: '60–90ml 預熱濃縮杯 · 65–70°C',
+        layers: [{ h: 25, bg: '#3E2417', label: '濃縮 36g' }],
+        steps: [
+          '預熱濃縮咖啡杯，避免少量咖啡液瞬間失溫。',
+          '稱取 18g 咖啡粉，以 WDT 佈粉並保持水平填壓。',
+          '以 9 Bar 壓力、92–93°C 水溫，於 25–30 秒萃取出 36g 濃縮液。',
+          '出杯附上小湯匙與氣泡水，提醒客人飲用前先輕拌均勻油脂與底層。',
+        ],
+        bean: { roast: '中焙 / 淺中焙 SOE', origin: '義式綜合配方，或哥倫比亞、衣索比亞單品', reason: '單品 SOE 能展現奔放果酸與花香，中焙綜合則能提供飽滿黑巧與厚實油脂。' },
+        tip: '濃縮液放置超過 1 分鐘香氣會快速散失，務必「溫杯、現萃、即飲」。',
+      },
+      {
+        id: 'ristretto',
+        name: '短萃濃縮',
+        en: 'Ristretto',
+        cat: 'black',
+        ratio: '18g 粉 → 24–27g 液 (1:1.5)',
+        sizeTemp: '60ml 預熱濃縮杯 · 65°C',
+        layers: [{ h: 18, bg: '#2C160C', label: '前段精萃' }],
+        steps: [
+          '將研磨度較標準義式「略調細 0.5–1 格」以增加阻力。',
+          '以 18g 咖啡粉在 25–30 秒內僅萃取前段 24–27g 濃縮液即停機。',
+          '捨棄後段易出苦味的尾水，保留最濃郁甜美的糖漿感。',
+        ],
+        bean: { roast: '中焙 / 中深焙', origin: '巴西＋哥倫比亞／瓜地馬拉配方', reason: '中深焙做短萃能避開尾段焦苦，極致放大黑巧克力與焦糖甜度；極淺焙做短萃容易過酸。' },
+        tip: 'Ristretto 是製作澳白（Flat White）與短笛（Piccolo）的靈魂基底！',
+      },
+      {
+        id: 'lungo',
+        name: '長萃濃縮',
+        en: 'Lungo',
+        cat: 'black',
+        ratio: '18g 粉 → 54g 液 (1:3)',
+        sizeTemp: '120ml 預熱杯 · 70°C',
+        layers: [{ h: 42, bg: '#5C3723', label: '長萃 54g' }],
+        steps: [
+          '將研磨度較標準義式「略調粗 1–2 格」，避免過度萃取產生乾澀苦味。',
+          '以 18g 粉於 25–32 秒內萃取出 50–54g 濃縮液。',
+          '整體口感較標準濃縮輕盈順口，香氣延展性更佳。',
+        ],
+        bean: { roast: '淺焙 / 淺中焙單品', origin: '衣索比亞水洗、肯亞、巴拿馬', reason: '高粉液比能將淺焙豆高難度的花果甜味完整萃出，不會像短萃那樣尖酸。' },
+        tip: 'Lungo 與美式不同：Lungo 是「全部熱水都流過咖啡粉」，因此風味層次更飽滿但較易出苦，研磨務必調粗。',
+      },
+      {
+        id: 'americano',
+        name: '美式咖啡',
+        en: 'Americano',
+        cat: 'black',
+        ratio: '濃縮 1 : 熱水 4–5',
+        sizeTemp: '240–300ml · 熱 75°C / 冰 4°C',
+        layers: [{ h: 72, bg: '#93C5FD', label: '熱水/冰水' }, { h: 20, bg: '#3E2417', label: '濃縮' }],
+        steps: [
+          '熱美式：先在杯中注入 150–180ml 約 80–85°C 熱水（避免用沸水燙出苦味）。',
+          '將雙份濃縮（36g）輕柔倒入水中或直接萃取於杯內。',
+          '冰美式：杯中先放滿冰塊與 140ml 冰水，再倒入濃縮液即可呈現漸層。',
+        ],
+        bean: { roast: '淺中焙 / 中焙', origin: '衣索比亞日曬（果香美式）或巴西／哥倫比亞（堅果美式）', reason: '稀釋後油脂與酸甜平衡一覽無遺，選用乾淨度高的中淺焙豆最討喜。' },
+        tip: '熱美式水溫控制在 80–85°C 喝起來最甜順，且能馬上入口不燙舌！',
+      },
+      {
+        id: 'longblack',
+        name: '澳式黑咖啡',
+        en: 'Long Black',
+        cat: 'black',
+        ratio: '熱水 120ml + 濃縮 36g (先水後咖)',
+        sizeTemp: '160–180ml · 75°C',
+        layers: [{ h: 24, bg: '#3E2417', label: '完整油脂層' }, { h: 58, bg: '#93C5FD', label: '熱水 120ml' }],
+        steps: [
+          '先在 180ml 陶瓷杯中注入 100–120ml 約 85°C 熱水。',
+          '將杯子直接移至義式機出水口下方，讓雙份濃縮直接落入熱水表面。',
+          '完整保留頂部金黃濃郁的 Crema（油脂層），香氣比美式更集中強烈。',
+        ],
+        bean: { roast: '中焙 / 淺中焙', origin: '瓜地馬拉、哥倫比亞、澳洲風格配方豆', reason: '水量比美式少約 1/3，濃縮存在感極強，搭配中焙甜感豆能喝出醇厚焦糖與果韻。' },
+        tip: '「先水後咖啡」且「水量較少」是 Long Black 與美式的兩大核心差異。',
+      },
+      {
+        id: 'romano',
+        name: '羅馬濃縮',
+        en: 'Espresso Romano',
+        cat: 'black',
+        ratio: '濃縮 36g + 新鮮檸檬皮油',
+        sizeTemp: '90ml 預熱杯 · 65°C',
+        layers: [{ h: 10, bg: '#FDE047', label: '檸檬皮油' }, { h: 26, bg: '#3E2417', label: '濃縮' }],
+        steps: [
+          '切一片新鮮黃檸檬或削取一段檸檬皮（避開白色苦瓤）。',
+          '先用檸檬皮沿著預熱杯口輕抹一圈，讓柑橘精油附著於杯緣。',
+          '萃取雙份濃縮入杯，再將檸檬皮朝咖啡液面輕擠噴出精油即可。',
+        ],
+        bean: { roast: '中深焙 / 淺中焙', origin: '巴西、衣索比亞柑橘調性豆', reason: '檸檬精油能大幅提亮濃縮甜感並消除深焙尾段厚重感，讓口感瞬間清爽。' },
+        tip: '重點是「檸檬皮精油」而非擠入大量檸檬汁，才不會讓熱濃縮變得酸澀刺口。',
+      },
+      // MILK (7)
+      {
+        id: 'macchiato',
+        name: '傳統瑪奇朵',
+        en: 'Espresso Macchiato',
+        cat: 'milk',
+        ratio: '濃縮 36g + 1–2 匙綿密奶泡',
+        sizeTemp: '90ml 濃縮杯 · 60°C',
+        layers: [{ h: 16, bg: '#FFFFFF', label: '點綴奶泡' }, { h: 28, bg: '#3E2417', label: '濃縮' }],
+        steps: [
+          '於 90ml 預熱杯中萃取雙份標準濃縮（或單份濃縮）。',
+          '將少許鮮奶打發成細緻絲絨奶泡（約 60°C）。',
+          '用拉花缸輕柔倒入約 15–20ml 奶泡於濃縮中心點綴（Macchiato 意為「烙印」）。',
+        ],
+        bean: { roast: '中焙 / 中深焙', origin: '義式經典配方、曼巴調合', reason: '奶量極少，主要用來柔化濃縮表面的強烈衝擊，需要本身醇厚帶堅果甜的豆子。' },
+        tip: '正統義式瑪奇朵是無糖、迷你杯量的濃郁咖啡，與連鎖店的「焦糖瑪奇朵」完全不同喔！',
+      },
+      {
+        id: 'piccolo',
+        name: '短笛拿鐵',
+        en: 'Piccolo Latte',
+        cat: 'milk',
+        ratio: 'Ristretto 22g + 熱奶 70ml',
+        sizeTemp: '90–100ml 玻璃杯 · 60°C',
+        layers: [{ h: 12, bg: '#FFFFFF', label: '薄奶泡' }, { h: 48, bg: '#F3E5D0', label: '絲絨熱奶' }, { h: 20, bg: '#3E2417', label: '短萃' }],
+        steps: [
+          '於 90–100ml 玻璃杯中萃取單份或雙份短萃（Ristretto 約 20–25g）。',
+          '鮮奶打發至約 58–60°C，奶泡厚度僅約 0.5cm。',
+          '小水流融合並可拉出迷你愛心圖案，咖啡香氣極為突出且不膩口。',
+        ],
+        bean: { roast: '淺中焙 / 中焙', origin: '哥倫比亞、衣索比亞日曬、義式配方', reason: '杯量小、咖啡比例高，最適合拿來測試單品豆搭配牛奶後的「草莓牛奶／太妃糖」表現。' },
+        tip: '咖啡師平時試豆或想喝奶咖又不想喝太多牛奶時，短笛是最棒的選擇！',
+      },
+      {
+        id: 'cortado',
+        name: '可塔朵',
+        en: 'Cortado',
+        cat: 'milk',
+        ratio: '濃縮 1 : 熱奶 1 (等比例)',
+        sizeTemp: '120–130ml 玻璃杯 · 60°C',
+        layers: [{ h: 8, bg: '#FFFFFF', label: '極薄奶泡' }, { h: 38, bg: '#F3E5D0', label: '溫熱奶 40ml' }, { h: 38, bg: '#3E2417', label: '雙份濃縮' }],
+        steps: [
+          '源自西班牙（意為「切開」），先於 120ml 玻璃杯萃取雙份濃縮（36–40g）。',
+          '將等量鮮奶加熱至 55–60°C，僅微量進氣，幾乎無厚奶泡。',
+          '將溫熱牛奶倒入切開濃縮的強烈酸苦，保留極高咖啡濃度與絲滑質地。',
+        ],
+        bean: { roast: '中焙 / 中深焙', origin: '瓜地馬拉、巴西、哥斯大黎加蜜處理', reason: '1:1 的黃金比例讓牛奶甜感與咖啡焦糖堅果感旗鼓相當，絕配中焙豆。' },
+        tip: '記得奶泡不要打太厚，Cortado 追求的是液態牛奶與濃縮的均勻融合。',
+      },
+      {
+        id: 'flatwhite',
+        name: '澳白 / 小白',
+        en: 'Flat White',
+        cat: 'milk',
+        ratio: '雙份短萃 + 薄奶泡熱奶 (1:3)',
+        sizeTemp: '150–180ml · 60°C',
+        layers: [{ h: 10, bg: '#FFFFFF', label: '薄奶泡 0.3cm' }, { h: 55, bg: '#F3E5D0', label: '綿密熱奶' }, { h: 25, bg: '#3E2417', label: '雙份短萃' }],
+        steps: [
+          '於 150–180ml 寬口杯中萃取雙份 Ristretto（約 30g）或標準雙份濃縮。',
+          '蒸氣打發鮮奶時「進氣量極少（膨脹約 15–20%）」，強調長時間旋渦綿密化。',
+          '將油亮如乳膠漆般的絲絨奶泡（厚度僅 0.3–0.5cm）融合並拉花。',
+        ],
+        bean: { roast: '中焙 / 淺中焙', origin: '澳洲精品配方、衣索比亞日曬＋巴西', reason: '比拿鐵更濃郁、比卡布更滑順，選用帶熟果與焦糖香的中焙豆表現最迷人。' },
+        tip: '澳白最忌諱厚重乾硬的奶泡！表面必須平薄光滑（Flat）且每一口都喝得到奶與咖啡的完美融合。',
+      },
+      {
+        id: 'cappuccino',
+        name: '卡布奇諾',
+        en: 'Cappuccino',
+        cat: 'milk',
+        ratio: '濃縮 1 : 熱奶 1 : 綿密奶泡 1',
+        sizeTemp: '150–180ml 圓弧杯 · 60°C',
+        layers: [{ h: 32, bg: '#FFFFFF', label: '厚奶泡 1.5cm' }, { h: 32, bg: '#F3E5D0', label: '熱牛奶' }, { h: 26, bg: '#3E2417', label: '濃縮' }],
+        steps: [
+          '於 150–180ml 經典圓底卡布杯中萃取單份或雙份濃縮。',
+          '打發鮮奶時增加進氣時間，讓體積膨脹約 40–50%，再充分旋渦融合避免粗泡。',
+          '均勻注入杯中，形成約 1.2–1.5cm 蓬鬆有彈性的綿密奶泡層，可撒少許肉桂粉或可可粉。',
+        ],
+        bean: { roast: '中深焙 / 中焙', origin: '巴西、瓜地馬拉、曼特寧調合義式豆', reason: '厚實奶泡會包覆味蕾，中深焙的巧克力與堅果香氣才能穿透奶泡展現立體感。' },
+        tip: '好的卡布奶泡應該是「濕潤有光澤且能托起拉花」的絲絨泡，而不是乾巴巴像洗碗精的大泡泡！',
+      },
+      {
+        id: 'latte',
+        name: '拿鐵咖啡',
+        en: 'Caffè Latte',
+        cat: 'milk',
+        ratio: '濃縮 1 : 熱奶 5–6 : 奶泡 0.5',
+        sizeTemp: '240–300ml · 熱 60°C / 冰 4°C',
+        layers: [{ h: 14, bg: '#FFFFFF', label: '奶泡 0.8cm' }, { h: 66, bg: '#F3E5D0', label: '熱/冰牛奶' }, { h: 16, bg: '#3E2417', label: '雙份濃縮' }],
+        steps: [
+          '於 240–300ml 拉花杯中萃取雙份標準濃縮（36g）。',
+          '鮮奶進氣膨脹約 25–30%，加熱至 58–62°C 停機以鎖住最大乳糖甜感。',
+          '拉高壺嘴先畫圈融合底部咖啡與牛奶，再貼近液面推出愛心、鬱金香或葉子拉花。',
+        ],
+        bean: { roast: '中焙 / 中深焙', origin: '巴西、哥倫比亞、宏都拉斯堅果可可系配方', reason: '牛奶比例高，中深焙豆才不會被奶味稀釋；若用淺焙日曬豆則會呈現清新的果香奶昔風味。' },
+        tip: '冰拿鐵建議先加冰塊與鮮奶，最後沿著冰塊緩慢淋入濃縮液，就能做出完美雙色分層！',
+      },
+      {
+        id: 'breve',
+        name: '半拿鐵 / 奶油拿鐵',
+        en: 'Caffè Breve',
+        cat: 'milk',
+        ratio: '濃縮 + Half & Half (奶與鮮奶油各半)',
+        sizeTemp: '180–210ml · 60°C',
+        layers: [{ h: 18, bg: '#FFFFFF', label: '濃郁奶泡' }, { h: 52, bg: '#FEF3C7', label: '半奶半鮮奶油' }, { h: 22, bg: '#3E2417', label: '雙份濃縮' }],
+        steps: [
+          '以 1:1 比例混合全脂鮮奶與動物性鮮奶油（Half & Half）。',
+          '蒸氣打發時因乳脂肪極高，進氣聲會較低沉，加熱至 60°C 即可形成極致絲滑的厚重質地。',
+          '倒入雙份濃縮中融合，入口宛如融化的香草焦糖布丁般奢華濃郁。',
+        ],
+        bean: { roast: '中深焙 / 深焙', origin: '蘇門答臘曼特寧、深焙義式配方', reason: '高乳脂會大幅柔化苦味，必須搭配厚重深焙豆才能撐起咖啡的存在感。' },
+        tip: '乳脂含量高容易膩口，杯量控制在 180ml 左右最能展現其迷人的甜點級口感。',
+      },
+      // SPECIALTY (5)
+      {
+        id: 'dirty',
+        name: '髒髒咖啡',
+        en: 'Dirty Coffee',
+        cat: 'specialty',
+        ratio: '冰鎮牛奶 130ml + 熱雙份短萃',
+        sizeTemp: '180ml 預冰玻璃杯 · 冷熱分層',
+        layers: [{ h: 24, bg: '#3E2417', label: '熱雙份短萃' }, { h: 64, bg: '#F3E5D0', label: '冰牛奶(不加冰)' }],
+        steps: [
+          '關鍵第一步：將玻璃杯放入冷凍庫冰鎮至少 15 分鐘（切記杯內不放冰塊！）。',
+          '倒入 120–140ml 冰透的鮮奶（可混 20% 冰博克提純奶，奶味更濃且分層更持久）。',
+          '將杯口緊貼義式機分流嘴，直接萃取雙份 Ristretto（28–30g）輕柔落於奶面，形成如瀑布般的琥珀漸層。',
+        ],
+        bean: { roast: '中焙 / 中深焙（極推拼配或酒香日曬）', origin: '巴西＋衣索比亞日曬，或威士忌酒桶發酵豆', reason: '油脂豐富的中深焙能穩穩漂浮於冰奶表面，第一口喝到溫熱濃郁油脂與冰涼甜奶的極致反差！' },
+        tip: '出杯務必提醒客人「不要攪拌、直接大口喝」！前 3 口是冰火交融的靈魂精華。',
+      },
+      {
+        id: 'mocha',
+        name: '摩卡咖啡',
+        en: 'Caffè Mocha',
+        cat: 'specialty',
+        ratio: '巧克力醬 + 濃縮 + 綿密熱奶',
+        sizeTemp: '240–300ml · 62°C',
+        layers: [{ h: 14, bg: '#FFFFFF', label: '奶泡/鮮奶油' }, { h: 52, bg: '#F3E5D0', label: '熱牛奶' }, { h: 18, bg: '#3E2417', label: '濃縮' }, { h: 12, bg: '#78350F', label: '巧克力醬' }],
+        steps: [
+          '於杯底擠入 15–20g 高純度黑巧克力醬（或 70% 法芙娜可可粉＋少許熱水調勻）。',
+          '直接萃取雙份濃縮入杯，趁熱迅速攪拌至巧克力與咖啡完全乳化融合。',
+          '倒入打發至 60°C 的絲絨鮮奶並拉花，最後可輕撒無糖可可粉點綴。',
+        ],
+        bean: { roast: '中焙 / 中深焙', origin: '哥倫比亞、瓜地馬拉、巴西堅果調性', reason: '本身帶有可可與堅果調性的中深焙豆能與巧克力完美銜接，避免酸味與巧克力打架。' },
+        tip: '選用 60–70% 苦甜黑巧克力能做出高級大人系摩卡，完全不會死甜！',
+      },
+      {
+        id: 'sicilian',
+        name: '西西里檸檬咖啡',
+        en: 'Espresso Tonic / Sicilian',
+        cat: 'specialty',
+        ratio: '濃縮 36g + 檸檬汁 30ml + 糖漿 + 氣泡水',
+        sizeTemp: '300ml 高杯 · 4°C 冰涼',
+        layers: [{ h: 20, bg: '#3E2417', label: '濃縮漸層' }, { h: 48, bg: '#93C5FD', label: '氣泡水/冰水' }, { h: 22, bg: '#FDE047', label: '檸檬汁+糖' }],
+        steps: [
+          '高杯中加入 25–30ml 現榨綠檸檬汁（或黃檸檬汁）與 15–20ml 蔗糖漿／黑糖漿攪勻。',
+          '放滿冰塊，緩慢倒入 120ml 冰氣泡水（或通寧水即為 Espresso Tonic）。',
+          '最後將剛萃好的雙份濃縮（可先稍微冰鎮）緩緩淋在冰塊上形成漸層，放上檸檬片裝飾。',
+        ],
+        bean: { roast: '淺焙 / 淺中焙', origin: '衣索比亞耶加雪菲、肯亞、哥斯大黎加', reason: '淺焙豆本身帶有花香與明亮柑橘酸，與檸檬香氣疊加後清爽度加倍，完全不苦澀！' },
+        tip: '如果使用氣泡水或通寧水，濃縮務必「極慢速」淋在冰塊上，否則氣泡會瞬間暴衝溢出杯外。',
+      },
+      {
+        id: 'affogato',
+        name: '阿法奇朵',
+        en: 'Affogato',
+        cat: 'specialty',
+        ratio: '香草義式冰淇淋 1 球 + 熱雙份濃縮',
+        sizeTemp: '180ml 寬口甜點杯 · 冰火甜點',
+        layers: [{ h: 24, bg: '#3E2417', label: '淋入熱濃縮' }, { h: 58, bg: '#FEF08A', label: '香草冰淇淋' }],
+        steps: [
+          '預冰玻璃甜點杯，挖入一大球（約 60–80g）高乳脂香草義式冰淇淋（Gelato）。',
+          '另以小奶盅萃取雙份熱濃縮（建議做 Ristretto 約 28–30g 避免冰淇淋融化太快）。',
+          '上桌後由客人親手將熱濃縮淋在冰淇淋上，享受冰火交織的苦甜濃郁。',
+        ],
+        bean: { roast: '中深焙 / 深焙', origin: '義式經典深焙配方、曼特寧', reason: '冰淇淋本身甜度極高，搭配微苦焦香的深焙短萃最能平衡甜膩感，宛如提拉米蘇。' },
+        tip: '進階變化：淋上濃縮後再加 10ml 杏仁酒（Amaretto）或貝禮詩奶酒，立刻升級成頂級義式大人甜點！',
+      },
+      {
+        id: 'bombon',
+        name: '西班牙煉乳咖啡',
+        en: 'Café Bombón',
+        cat: 'specialty',
+        ratio: '煉乳 1 : 濃縮 1 (雙色分層)',
+        sizeTemp: '100–120ml 透明玻璃杯 · 60°C',
+        layers: [{ h: 42, bg: '#3E2417', label: '雙份濃縮' }, { h: 38, bg: '#FEF08A', label: '香濃煉乳' }],
+        steps: [
+          '於透明小玻璃杯底部先倒入 30–35g 濃稠煉乳。',
+          '沿著杯壁緩慢萃取或倒入等量（36g）熱雙份濃縮，利用密度差形成黑白分明的雙層視覺。',
+          '飲用前徹底攪拌均勻，展現濃郁太妃糖與焦糖乳香；也可加冰塊做成冰越式風格。',
+        ],
+        bean: { roast: '深焙 / 中深焙', origin: '義式深焙（含 10–20% 羅布斯塔更對味）', reason: '煉乳極甜極濃，強勁厚實的深焙豆才能穿過煉乳甜味，交織出迷人焦糖香。' },
+        tip: '源自西班牙瓦倫西亞，想降低甜度也可再加入少許奶泡做成「Cortado Condensada」！',
+      },
+    ];
+
+    // 7. Cupping & Sensory Data
+    const FLAVOR_WHEEL_CATS = [
+      {
+        name: '花香 Floral',
+        badge: '高雅細緻',
+        notes: '茉莉花、白花、玫瑰、薰衣草、橙花',
+        example: '常見於巴拿馬藝伎、衣索比亞耶加雪菲水洗與粉紅波旁。',
+      },
+      {
+        name: '果酸與果香 Fruity',
+        badge: '明亮活潑',
+        notes: '柑橘、佛手柑、檸檬、莓果、藍莓、水蜜桃、熱帶水果',
+        example: '高海拔水洗豆多見柑橘與核果；日曬與厭氧豆常展現莓果與熱帶果香。',
+      },
+      {
+        name: '甜感與糖類 Sweet',
+        badge: '圓潤討喜',
+        notes: '蜂蜜、焦糖、黑糖、楓糖、太妃糖、香草',
+        example: '蜜處理豆、中淺焙與適當發展期（DTR）的咖啡甜感最為明顯。',
+      },
+      {
+        name: '堅果與可可 Nutty / Cocoa',
+        badge: '溫潤醇厚',
+        notes: '烤杏仁、榛果、花生、牛奶巧克力、黑巧克力',
+        example: '巴西、瓜地馬拉、哥倫比亞中焙豆最具代表性，也是奶咖經典調性。',
+      },
+      {
+        name: '茶感與草本 Tea / Herbal',
+        badge: '清雅回甘',
+        notes: '高山烏龍、紅茶、綠茶、雪松木質、草本香料',
+        example: '台灣阿里山豆、肯亞／盧安達水洗常有茶韻；印尼濕刨豆則具木質草本感。',
+      },
+      {
+        name: '香料與發酵 Spices / Fermented',
+        badge: '層次強烈',
+        notes: '肉桂、丁香、豆蔻、紅酒、威士忌、優格乳酸',
+        example: '常見於葉門日曬、厭氧發酵、二氧化碳浸漬或酵母定向發酵批次。',
+      },
+    ];
+
+    const COFFEE_ACIDS = [
+      { name: '檸檬酸 Citric', taste: '明亮柑橘、檸檬、萊姆', feel: '清爽活潑、帶刺激提神感，常見於淺中焙高海拔豆。' },
+      { name: '蘋果酸 Malic', taste: '青蘋果、紅蘋果、梨子', feel: '柔和圓潤、帶有成熟果甜，隨溫度下降會更明顯。' },
+      { name: '酒石酸 Tartaric', taste: '白葡萄、紅酒、黑醋栗', feel: '結構感強、微澀收斂感類似紅酒單寧，肯亞豆常見。' },
+      { name: '磷酸 Phosphoric', taste: '葡萄柚、氣泡甜感、可樂感', feel: '乾淨立體、甜度拉升感極佳，東非高海拔精品常有的驚喜。' },
+    ];
+
+    const CUPPING_STEPS = [
+      { step: '01 · 乾香 (Dry Fragrance)', desc: '研磨後先聞乾粉香氣，辨識花香、果乾、堅果或發酵調性，並評估研磨均勻度。' },
+      { step: '02 · 濕香與破渣 (Wet Aroma & Crust)', desc: '注入約 93°C 熱水浸泡 4 分鐘後，用湯匙將表面浮粉「破渣」推開，同時貼近聞升起的水蒸氣香氣。' },
+      { step: '03 · 啜吸 (Slurp)', desc: '用湯匙舀起咖啡液用力吸氣「咻」地噴散至全口腔，讓空氣帶出香氣並均勻接觸舌尖與兩側味蕾。' },
+      { step: '04 · 降溫品評與餘韻', desc: '隨溫度從熱降到溫涼（約 70°C → 40°C），酸質、甜感與乾淨度會大幅變化，留意吞下後的回甘長度。' },
+    ];
+
+    /* =========================================================================
+       APP STATE & HELPERS
+    ========================================================================= */
+    const state = {
+      activeTab: 'pourover',
+      // Pour-over
+      recipeId: 'tetsu46',
+      dose: 15,
+      ratio: 15,
+      temp: 91,
+      soundOn: true,
+      poGuideSub: 'sop',
+      // Timer
+      running: false,
+      elapsed: 0,
+      intervalId: null,
+      lastStepIndex: -1,
+      // Logs
+      logs: [],
+      formOpen: false,
+      formRating: 5,
+      formFlavors: [],
+      pendingDeleteId: null,
+      // Gear
+      grinderMethod: 'all',
+      // Beans
+      beansSub: 'origins',
+      originRegion: 'all',
+      selectedOriginId: 'taiwan',
+      // Roasting
+      roastIdx: 1,
+      milestoneIdx: 4,
+      roastTechSub: 'machines',
+      // Espresso
+      espDose: 18,
+      espRatio: 2.0,
+      troubleId: 'fast',
+      drinkCat: 'all',
+    };
+
+    let coffeeMap = null;
+    const mapMarkers = {};
+    let toastTimer = null;
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(msg, iconName = 'info') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 flex-shrink-0 text-caramel"></i><span>${msg}</span>`;
+      refreshIcons();
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function playBeep(freq = 660, duration = 0.14) {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (err) {
+        // Ignore browser audio autoplay restrictions
+      }
+    }
+
+    /* =========================================================================
+       NAVIGATION
+    ========================================================================= */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = `tab-btn flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 ${
+          active
+            ? 'bg-espresso text-oat shadow-sm'
+            : 'bg-transparent text-mocha hover:bg-linen hover:text-espresso'
+        }`;
+      });
+      if (tabId === 'beans' && state.beansSub === 'origins') {
+        setTimeout(() => {
+          initCoffeeMap();
+          if (coffeeMap) coffeeMap.invalidateSize();
+        }, 60);
+      }
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       GLOBAL KEYWORD SEARCH
+    ========================================================================= */
+    function buildSearchIndex() {
+      const items = [];
+      ORIGINS.forEach((o) => {
+        items.push({
+          cat: '生豆產區',
+          title: o.name,
+          sub: `${o.altitude} · ${o.varieties} · ${o.flavors.join('、')}`,
+          action: () => {
+            switchTab('beans');
+            state.beansSub = 'origins';
+            state.selectedOriginId = o.id;
+            renderBeans();
+            updateMapMarkersAndSpotlight(true);
+          },
+        });
+      });
+      VARIETIES.forEach((v) => {
+        items.push({
+          cat: '咖啡品種',
+          title: v.name,
+          sub: `${v.badge} · ${v.origin} · ${v.desc}`,
+          action: () => {
+            switchTab('beans');
+            state.beansSub = 'varieties';
+            renderBeans();
+          },
+        });
+      });
+      PROCESSES.forEach((p) => {
+        items.push({
+          cat: '處理法',
+          title: p.name,
+          sub: `${p.badge} · ${p.flavor}`,
+          action: () => {
+            switchTab('beans');
+            state.beansSub = 'process';
+            renderBeans();
+          },
+        });
+      });
+      GRINDERS.forEach((g) => {
+        items.push({
+          cat: '磨豆機刻度',
+          title: g.name,
+          sub: `V60: ${g.v60} · 義式: ${g.espresso} · 法壓: ${g.french}`,
+          action: () => {
+            switchTab('gear');
+            renderGear();
+          },
+        });
+      });
+      DRIPPERS.forEach((d) => {
+        items.push({
+          cat: '濾杯指南',
+          title: d.name,
+          sub: `${d.flavor} · 適用：${d.roast}`,
+          action: () => {
+            switchTab('gear');
+            renderGear();
+          },
+        });
+      });
+      OTHER_BREW_METHODS.forEach((m) => {
+        items.push({
+          cat: '其他沖煮法',
+          title: m.name,
+          sub: `${m.ratio} · ${m.time} · ${m.flavor}`,
+          action: () => {
+            switchTab('gear');
+            renderGear();
+          },
+        });
+      });
+      DRINKS.forEach((d) => {
+        items.push({
+          cat: '義式飲品',
+          title: `${d.name} (${d.en})`,
+          sub: `${d.ratio} · 建議豆子：${d.bean.roast} (${d.bean.origin})`,
+          action: () => {
+            switchTab('espresso');
+            openDrinkModal(d.id);
+          },
+        });
+      });
+      FLAVOR_WHEEL_CATS.forEach((f) => {
+        items.push({
+          cat: '感官風味',
+          title: f.name,
+          sub: `${f.notes} · ${f.example}`,
+          action: () => {
+            switchTab('cupping');
+            renderCupping();
+          },
+        });
+      });
+      return items;
+    }
+
+    const SEARCH_INDEX = buildSearchIndex();
+
+    function openSearchModal() {
+      const modal = document.getElementById('search-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('global-search-input');
+      input.value = '';
+      renderSearchResults('');
+      setTimeout(() => input.focus(), 40);
+      refreshIcons();
+    }
+
+    function closeSearchModal() {
+      const modal = document.getElementById('search-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderSearchResults(query) {
+      const q = (query || '').trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      const quickHints = ['藝伎', '台灣', '濕刨法', 'C40', 'Dirty', '西西里', '茉莉花香', '愛樂壓'];
+
+      if (!q) {
+        box.innerHTML = `
+          <div class="p-2 space-y-2.5">
+            <div class="text-[11px] font-semibold text-mocha">熱門關鍵字快速試試：</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${quickHints.map((k) => `<button type="button" data-qk="${k}" class="qk-btn px-2.5 py-1 rounded-full bg-linen hover:bg-warmborder text-espresso font-semibold border border-warmborder transition">${k}</button>`).join('')}
+            </div>
+          </div>`;
+        box.querySelectorAll('.qk-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById('global-search-input');
+            inp.value = btn.dataset.qk;
+            renderSearchResults(inp.value);
+          });
+        });
+        return;
+      }
+
+      const matches = SEARCH_INDEX.filter((it) => `${it.cat} ${it.title} ${it.sub}`.toLowerCase().includes(q)).slice(0, 18);
+      if (!matches.length) {
+        box.innerHTML = `<div class="p-6 text-center text-mocha">找不到與「<strong class="text-espresso">${query}</strong>」相關的咖啡知識，試試其他關鍵字吧！</div>`;
+        return;
+      }
+
+      box.innerHTML = matches.map((m, idx) => `
+        <button type="button" data-sidx="${idx}" class="search-hit w-full text-left p-3 rounded-xl bg-oat/70 hover:bg-linen border border-warmborder/80 transition flex items-start justify-between gap-3">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-sienna border border-warmborder flex-shrink-0">${m.cat}</span>
+              <span class="font-bold text-sm text-espresso truncate">${m.title}</span>
+            </div>
+            <p class="text-[11px] text-mocha line-clamp-2">${m.sub}</p>
+          </div>
+          <span class="text-caramel font-semibold flex-shrink-0 mt-1">前往 →</span>
+        </button>`).join('');
+
+      box.querySelectorAll('.search-hit').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = matches[parseInt(btn.dataset.sidx, 10)];
+          closeSearchModal();
+          if (item && typeof item.action === 'function') item.action();
+        });
+      });
+    }
+
+    /* =========================================================================
+       TAB 1: POUR-OVER TIMER & TECHNIQUE GUIDE
+    ========================================================================= */
+    function getActiveRecipe() {
+      return RECIPES.find((r) => r.id === state.recipeId) || RECIPES[0];
+    }
+
+    function computePourData() {
+      const recipe = getActiveRecipe();
+      const totalWater = Math.round(state.dose * state.ratio);
+      const iceWeight = recipe.isIced ? Math.round(totalWater * 0.4) : 0;
+      const hotWater = totalWater - iceWeight;
+      const rawSteps = recipe.buildSteps(hotWater);
+      let acc = 0;
+      const steps = rawSteps.map((s) => {
+        acc += s.add;
+        return { ...s, target: acc };
+      });
+      const totalDuration = steps[steps.length - 1].end;
+      return { recipe, totalWater, iceWeight, hotWater, steps, totalDuration };
+    }
+
+    function renderPourOver() {
+      const { recipe, totalWater, iceWeight, hotWater, totalDuration } = computePourData();
+
+      document.getElementById('recipe-badge').textContent = recipe.tag;
+      document.getElementById('recipe-presets').innerHTML = RECIPES.map((r) => {
+        const active = r.id === state.recipeId;
+        return `
+          <button type="button" data-recipe="${r.id}" class="recipe-card text-left p-3 rounded-xl border transition-all ${
+            active
+              ? 'bg-espresso text-oat border-espresso shadow-sm'
+              : 'bg-oat/60 hover:bg-linen text-espresso border-warmborder'
+          }">
+            <div class="font-bold text-sm leading-snug">${r.name}</div>
+            <div class="text-[11px] mt-1 ${active ? 'text-oat/80' : 'text-mocha'} line-clamp-2">${r.desc}</div>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('.recipe-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.recipeId = btn.dataset.recipe;
+          const nextRec = getActiveRecipe();
+          state.ratio = nextRec.defaultRatio;
+          state.temp = nextRec.defaultTemp;
+          resetTimer();
+          renderPourOver();
+        });
+      });
+
+      document.getElementById('dose-display').textContent = `${state.dose}g`;
+      document.getElementById('dose-slider').value = state.dose;
+      document.getElementById('ratio-display').textContent = `1 : ${state.ratio}`;
+      document.getElementById('ratio-slider').value = state.ratio;
+      document.getElementById('temp-display').textContent = `${state.temp}°C`;
+      document.getElementById('temp-slider').value = state.temp;
+      document.getElementById('rec-grind').textContent = recipe.grind;
+      document.getElementById('total-duration-label').textContent = `總時間約 ${formatClock(totalDuration)}`;
+
+      document.getElementById('water-summary').innerHTML = recipe.isIced
+        ? `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-mocha">總液重 (熱水 + 冰塊)</span>
+            <span class="text-xl font-bold text-espresso">${totalWater}g</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-warmborder text-xs">
+            <div class="bg-white/80 rounded-lg p-2 border border-warmborder/70">
+              <span class="text-mocha block">下壺先放冰塊 (40%)</span>
+              <strong class="text-sienna text-sm">${iceWeight}g</strong>
+            </div>
+            <div class="bg-white/80 rounded-lg p-2 border border-warmborder/70">
+              <span class="text-mocha block">熱水注水總量 (60%)</span>
+              <strong class="text-espresso text-sm">${hotWater}g</strong>
+            </div>
+          </div>`
+        : `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-mocha">目標總注水量</span>
+            <span class="text-2xl font-bold text-espresso">${totalWater}ml</span>
+          </div>
+          <p class="text-[11px] text-mocha">預計最終出杯咖啡液約 ${Math.round(totalWater - state.dose * 2)}ml（咖啡粉約吸附 2 倍重量水分）</p>`;
+
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const { steps, totalDuration } = computePourData();
+      const clamped = Math.min(state.elapsed, totalDuration);
+      let currentIdx = steps.findIndex((s) => clamped >= s.start && clamped < s.end);
+      const isFinished = state.elapsed >= totalDuration;
+      if (isFinished) currentIdx = steps.length - 1;
+      if (currentIdx === -1) currentIdx = 0;
+
+      const cur = steps[currentIdx];
+      const progress = totalDuration > 0 ? Math.min(1, state.elapsed / totalDuration) : 0;
+      const circumference = 603.19;
+      document.getElementById('timer-ring').style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
+      document.getElementById('timer-clock').textContent = formatClock(state.elapsed);
+      document.getElementById('timer-phase').innerHTML = isFinished
+        ? '<span class="inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>沖煮完成</span></span>'
+        : cur.name;
+      document.getElementById('timer-target').textContent = isFinished
+        ? `完成總注水 ${cur.target}g`
+        : `本段 +${cur.add}g → 累計 ${cur.target}g`;
+      document.getElementById('timer-instruction').textContent = isFinished
+        ? '移開濾杯、輕搖分享壺均勻風味，享受你的精品手沖！'
+        : cur.tip;
+
+      const pill = document.getElementById('timer-status-pill');
+      const startBtn = document.getElementById('btn-start-pause');
+      if (isFinished) {
+        pill.textContent = '沖煮完成';
+        pill.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        startBtn.innerHTML = '<i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>重新開始</span>';
+      } else if (state.running) {
+        pill.textContent = '沖煮進行中';
+        pill.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-caramel/15 text-sienna border border-caramel/40';
+        startBtn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>暫停</span>';
+      } else if (state.elapsed > 0) {
+        pill.textContent = '已暫停';
+        pill.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        startBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>繼續沖煮</span>';
+      } else {
+        pill.textContent = '準備就緒';
+        pill.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-linen text-mocha border border-warmborder';
+        startBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>開始沖煮</span>';
+      }
+
+      document.getElementById('steps-timeline').innerHTML = steps.map((s, idx) => {
+        const done = state.elapsed >= s.end;
+        const active = !isFinished && idx === currentIdx && (state.running || state.elapsed > 0);
+        return `
+          <div class="rounded-xl p-3.5 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+            active
+              ? 'bg-linen border-caramel shadow-sm'
+              : done
+              ? 'bg-oat/60 border-warmborder opacity-75'
+              : 'bg-white border-warmborder'
+          }">
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ${
+                done ? 'bg-emerald-600 text-white' : active ? 'bg-caramel text-white' : 'bg-linen text-mocha'
+              }">${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : idx + 1}</span>
+              <div>
+                <div class="font-bold text-sm text-espresso">${s.name}</div>
+                <div class="text-xs text-mocha mt-0.5">${s.tip}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 sm:flex-col sm:items-end flex-shrink-0 pl-9 sm:pl-0">
+              <span class="text-xs font-bold text-sienna bg-white px-2.5 py-0.5 rounded-full border border-warmborder">+${s.add}g（至 ${s.target}g）</span>
+              <span class="text-[11px] text-mocha tabular-nums">${formatClock(s.start)} – ${formatClock(s.end)}</span>
+            </div>
+          </div>`;
+      }).join('');
+      refreshIcons();
+    }
+
+    function startPauseTimer() {
+      const { steps, totalDuration } = computePourData();
+      if (state.elapsed >= totalDuration) {
+        resetTimer();
+      }
+      if (state.running) {
+        clearInterval(state.intervalId);
+        state.running = false;
+        updateTimerUI();
+      } else {
+        state.running = true;
+        if (state.elapsed === 0) {
+          state.lastStepIndex = 0;
+          playBeep(660, 0.14);
+        }
+        state.intervalId = setInterval(() => {
+          state.elapsed += 1;
+          const idx = steps.findIndex((s) => state.elapsed >= s.start && state.elapsed < s.end);
+          if (idx !== -1 && idx !== state.lastStepIndex) {
+            state.lastStepIndex = idx;
+            playBeep(740, 0.16);
+          }
+          if (state.elapsed >= totalDuration) {
+            clearInterval(state.intervalId);
+            state.running = false;
+            playBeep(880, 0.25);
+          }
+          updateTimerUI();
+        }, 1000);
+        updateTimerUI();
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(state.intervalId);
+      state.running = false;
+      state.elapsed = 0;
+      state.lastStepIndex = -1;
+      updateTimerUI();
+    }
+
+    function jumpNextStep() {
+      const { steps, totalDuration } = computePourData();
+      const next = steps.find((s) => s.start > state.elapsed);
+      if (next) {
+        state.elapsed = next.start;
+        playBeep(740, 0.12);
+      } else {
+        state.elapsed = totalDuration;
+        clearInterval(state.intervalId);
+        state.running = false;
+        playBeep(880, 0.2);
+      }
+      updateTimerUI();
+    }
+
+    function renderPoGuide() {
+      document.querySelectorAll('.po-guide-btn').forEach((btn) => {
+        const active = btn.dataset.poGuide === state.poGuideSub;
+        btn.className = `po-guide-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+          active ? 'bg-espresso text-oat shadow-sm' : 'text-mocha hover:text-espresso'
+        }`;
+      });
+
+      const el = document.getElementById('po-guide-content');
+      if (state.poGuideSub === 'sop') {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+              <div class="font-bold text-sienna">01 · 洗濾紙與溫壺</div>
+              <div class="font-bold text-sm text-espresso">去除紙味＋維持萃取熱能</div>
+              <p class="text-mocha leading-relaxed">將濾紙沿壓線折好貼合濾杯，用熱水均勻打濕濾紙並溫熱下壺（記得倒掉溫壺水），可消除紙漿味並防止失溫。</p>
+            </div>
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+              <div class="font-bold text-sienna">02 · 水質與電子秤</div>
+              <div class="font-bold text-sm text-espresso">98% 以上都是水！</div>
+              <p class="text-mocha leading-relaxed">建議使用軟水（TDS 50–100 ppm，過濾水或市售泰山／悅氏礦泉水）。倒入咖啡粉後輕拍濾杯整平粉床並歸零。</p>
+            </div>
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+              <div class="font-bold text-sienna">03 · 悶蒸排氣 (Bloom)</div>
+              <div class="font-bold text-sm text-espresso">粉量 × 2 倍水 · 30–45 秒</div>
+              <p class="text-mocha leading-relaxed">新鮮熟豆含大量二氧化碳會阻擋萃取，先以約 2 倍粉重熱水均勻浸濕粉層，待粉層膨脹「漢堡」回落後再正式注水。</p>
+            </div>
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+              <div class="font-bold text-sienna">04 · 繞圈與收尾</div>
+              <div class="font-bold text-sm text-espresso">由內向外畫圓 · 避開濾紙邊</div>
+              <p class="text-mocha leading-relaxed">水流盡量垂直穩定，繞圈範圍控制在 10 元至 50 元硬幣大小，避免直接沖刷濾紙邊緣造成水流旁路（Bypass）。</p>
+            </div>
+          </div>`;
+      } else if (state.poGuideSub === 'control') {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
+              <div class="font-bold text-sm text-espresso flex items-center gap-1.5"><i data-lucide="droplets" class="w-4 h-4 text-caramel"></i><span>水流大小與高度的差別</span></div>
+              <ul class="space-y-1.5 text-mocha leading-relaxed">
+                <li>• <strong class="text-espresso">低水位細水流（4–5g/秒）：</strong>擾動小、萃取溫和乾淨，適合中深焙豆避免萃出苦澀雜味。</li>
+                <li>• <strong class="text-espresso">高衝擊大水流（7–9g/秒）：</strong>翻滾攪動強、萃取率高，適合淺焙豆拉高花果香氣與甜感。</li>
+                <li>• <strong class="text-espresso">斷水次數：</strong>一段流乾淨爽口；三段／五段流（如 4:6 法）能延長萃取時間、提升甜度與層次。</li>
+              </ul>
+            </div>
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
+              <div class="font-bold text-sm text-espresso flex items-center gap-1.5"><i data-lucide="sliders" class="w-4 h-4 text-caramel"></i><span>影響風味的五大核心變因（優先度由高至低）</span></div>
+              <ol class="space-y-1.5 text-mocha leading-relaxed list-decimal list-inside">
+                <li><strong class="text-espresso">研磨度：</strong>影響最大！越細萃取率越高（易苦），越粗越低（易酸）。</li>
+                <li><strong class="text-espresso">水溫：</strong>淺焙 91–95°C、中焙 88–91°C、深焙 82–86°C。</li>
+                <li><strong class="text-espresso">粉水比：</strong>1:15 濃郁甜美，1:16 標準平衡，1:17–18 清爽茶感。</li>
+                <li><strong class="text-espresso">萃取時間：</strong>單杯 15g 粉通常落在 2:00 – 2:45 之間最均衡。</li>
+                <li><strong class="text-espresso">注水攪動與濾杯：</strong>微調流速與乾淨度。</li>
+              </ol>
+            </div>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+            <div class="rounded-xl bg-amber-50/70 p-4 border border-amber-200 space-y-2">
+              <div class="font-bold text-sm text-amber-900 flex items-center gap-1.5"><i data-lucide="citrus" class="w-4 h-4"></i><span>喝起來「尖酸、水感薄、沒甜味」</span></div>
+              <div class="text-[11px] font-semibold text-amber-800">診斷：萃取不足 (Under-extracted)</div>
+              <ul class="space-y-1 text-mocha">
+                <li>1. 磨豆機調細 1–2 格（最優先）</li>
+                <li>2. 提高水溫 2–3°C（如 90°C → 93°C）</li>
+                <li>3. 增加注水段數或略微縮短粉水比</li>
+              </ul>
+            </div>
+            <div class="rounded-xl bg-rose-50/70 p-4 border border-rose-200 space-y-2">
+              <div class="font-bold text-sm text-rose-900 flex items-center gap-1.5"><i data-lucide="flame" class="w-4 h-4"></i><span>喝起來「苦澀、鎖喉、尾韻雜」</span></div>
+              <div class="text-[11px] font-semibold text-rose-800">診斷：過度萃取 (Over-extracted)</div>
+              <ul class="space-y-1 text-mocha">
+                <li>1. 磨豆機調粗 1–2 格（最優先）</li>
+                <li>2. 降低水溫 2–4°C，減少尾段高溫溶出</li>
+                <li>3. 減少擾動，提早移開濾杯捨棄尾水</li>
+              </ul>
+            </div>
+            <div class="rounded-xl bg-sky-50/70 p-4 border border-sky-200 space-y-2">
+              <div class="font-bold text-sm text-sky-900 flex items-center gap-1.5"><i data-lucide="hourglass" class="w-4 h-4"></i><span>「流速堵水超過 3:30」</span></div>
+              <div class="text-[11px] font-semibold text-sky-800">診斷：細粉堵塞濾紙（衣索比亞豆常見）</div>
+              <ul class="space-y-1 text-mocha">
+                <li>1. 調粗刻度並減少搖晃濾杯次數</li>
+                <li>2. 降低水流高度，改用溫和中心小水流</li>
+                <li>3. 改用流速較快的 V60 或 Origami 濾杯</li>
+              </ul>
+            </div>
+          </div>`;
+      }
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       TAB 2: PERSONAL BREWING LOGS (CRUD + LOCALSTORAGE + JSON BACKUP)
+    ========================================================================= */
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(LOG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.logs = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback to sample logs
+      }
+      state.logs = [...SAMPLE_LOGS];
+      saveLogs();
+    }
+
+    function saveLogs() {
+      try {
+        localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(state.logs));
+      } catch (err) {
+        showToast('無法寫入本機儲存空間', 'alert-triangle');
+      }
+    }
+
+    function toggleLogForm(forceOpen) {
+      state.formOpen = typeof forceOpen === 'boolean' ? forceOpen : !state.formOpen;
+      const form = document.getElementById('log-form');
+      form.classList.toggle('hidden', !state.formOpen);
+      document.getElementById('toggle-form-icon').innerHTML = state.formOpen
+        ? '<i data-lucide="chevron-up" class="w-4 h-4"></i>'
+        : '<i data-lucide="plus" class="w-4 h-4"></i>';
+      document.getElementById('toggle-form-text').textContent = state.formOpen ? '收合紀錄表單' : '新增沖煮紀錄';
+      refreshIcons();
+    }
+
+    function renderLogFormControls() {
+      document.getElementById('f-stars').innerHTML = [1, 2, 3, 4, 5]
+        .map((n) => `
+          <button type="button" data-star="${n}" class="star-btn p-1 transition hover:scale-110 ${
+            n <= state.formRating ? 'text-amber-500' : 'text-warmborder'
+          }" aria-label="${n} 星">
+            <i data-lucide="star" class="w-6 h-6 ${n <= state.formRating ? 'fill-amber-400 text-amber-500' : ''}"></i>
+          </button>`)
+        .join('');
+
+      document.querySelectorAll('.star-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.formRating = parseInt(btn.dataset.star, 10);
+          renderLogFormControls();
+        });
+      });
+
+      document.getElementById('f-flavors').innerHTML = FLAVOR_OPTIONS.map((fl) => {
+        const selected = state.formFlavors.includes(fl);
+        return `
+          <button type="button" data-flavor="${fl}" class="flavor-pill px-3 py-1 rounded-full text-xs font-semibold border transition ${
+            selected
+              ? 'bg-espresso text-oat border-espresso'
+              : 'bg-oat text-mocha border-warmborder hover:border-caramel'
+          }">${fl}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.flavor-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fl = btn.dataset.flavor;
+          if (state.formFlavors.includes(fl)) {
+            state.formFlavors = state.formFlavors.filter((x) => x !== fl);
+          } else {
+            state.formFlavors.push(fl);
+          }
+          renderLogFormControls();
+        });
+      });
+      refreshIcons();
+    }
+
+    function resetLogForm() {
+      document.getElementById('log-edit-id').value = '';
+      document.getElementById('log-form-title').textContent = '新增沖煮紀錄';
+      document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('f-bean').value = '';
+      document.getElementById('f-roast').value = '淺中焙';
+      document.getElementById('f-process').value = '水洗';
+      document.getElementById('f-dripper').value = 'Hario V60';
+      document.getElementById('f-grinder').value = '';
+      document.getElementById('f-dose').value = state.dose;
+      document.getElementById('f-water').value = Math.round(state.dose * state.ratio);
+      document.getElementById('f-temp').value = state.temp;
+      document.getElementById('f-time').value = '02:15';
+      document.getElementById('f-notes').value = '';
+      state.formRating = 5;
+      state.formFlavors = [];
+      renderLogFormControls();
+    }
+
+    function editLog(id) {
+      const log = state.logs.find((x) => x.id === id);
+      if (!log) return;
+      document.getElementById('log-edit-id').value = log.id;
+      document.getElementById('log-form-title').textContent = '編輯沖煮紀錄';
+      document.getElementById('f-date').value = log.date || '';
+      document.getElementById('f-bean').value = log.bean || '';
+      document.getElementById('f-roast').value = log.roast || '淺中焙';
+      document.getElementById('f-process').value = log.process || '水洗';
+      document.getElementById('f-dripper').value = log.dripper || 'Hario V60';
+      document.getElementById('f-grinder').value = log.grinder || '';
+      document.getElementById('f-dose').value = log.dose || 15;
+      document.getElementById('f-water').value = log.water || 225;
+      document.getElementById('f-temp').value = log.temp || 91;
+      document.getElementById('f-time').value = log.time || '';
+      document.getElementById('f-notes').value = log.notes || '';
+      state.formRating = log.rating || 5;
+      state.formFlavors = Array.isArray(log.flavors) ? [...log.flavors] : [];
+      renderLogFormControls();
+      toggleLogForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderLogs() {
+      const count = state.logs.length;
+      const avg = count ? (state.logs.reduce((s, x) => s + (x.rating || 0), 0) / count).toFixed(1) : '0.0';
+      const dripperCounts = {};
+      state.logs.forEach((x) => {
+        if (x.dripper) dripperCounts[x.dripper] = (dripperCounts[x.dripper] || 0) + 1;
+      });
+      const topDripper = Object.entries(dripperCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+
+      document.getElementById('stat-count').textContent = count;
+      document.getElementById('stat-avg').innerHTML = `${avg} <i data-lucide="star" class="w-5 h-5 fill-amber-400 text-amber-500"></i>`;
+      document.getElementById('stat-dripper').textContent = topDripper;
+
+      const keyword = (document.getElementById('log-search').value || '').trim().toLowerCase();
+      const roastFilter = document.getElementById('log-filter-roast').value;
+      const ratingFilter = parseInt(document.getElementById('log-filter-rating').value || '0', 10);
+
+      const filtered = state.logs.filter((x) => {
+        if (roastFilter && x.roast !== roastFilter) return false;
+        if (ratingFilter && (x.rating || 0) < ratingFilter) return false;
+        if (keyword) {
+          const hay = `${x.bean} ${x.grinder} ${x.dripper} ${x.notes} ${(x.flavors || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('logs-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 border border-warmborder text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-linen text-caramel flex items-center justify-center mx-auto"><i data-lucide="coffee" class="w-6 h-6"></i></div>
+            <div class="font-bold text-espresso">找不到符合條件的沖煮紀錄</div>
+            <p class="text-xs text-mocha">試著清空搜尋條件，或點擊上方「新增沖煮紀錄」開始記錄你的每一杯咖啡！</p>
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((x) => {
+        const ratio = x.dose > 0 ? (x.water / x.dose).toFixed(1) : '—';
+        const isConfirming = state.pendingDeleteId === x.id;
+        const starsHtml = [1, 2, 3, 4, 5]
+          .map((n) => `<i data-lucide="star" class="w-3.5 h-3.5 ${n <= (x.rating || 0) ? 'fill-amber-400 text-amber-500' : 'text-warmborder'}"></i>`)
+          .join('');
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-medium text-mocha tabular-nums">${x.date || ''}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-linen text-sienna border border-warmborder">${x.roast}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-oat text-mocha border border-warmborder">${x.process}</span>
+                </div>
+                <h3 class="font-bold text-base text-espresso">${x.bean}</h3>
+              </div>
+              <div class="flex items-center gap-1">${starsHtml}</div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+              <div class="rounded-xl bg-oat px-3 py-2 border border-warmborder/70">
+                <span class="text-mocha block text-[10px]">濾杯</span>
+                <strong class="text-espresso truncate block">${x.dripper || '—'}</strong>
+              </div>
+              <div class="rounded-xl bg-oat px-3 py-2 border border-warmborder/70">
+                <span class="text-mocha block text-[10px]">磨豆機與刻度</span>
+                <strong class="text-espresso truncate block">${x.grinder || '—'}</strong>
+              </div>
+              <div class="rounded-xl bg-oat px-3 py-2 border border-warmborder/70">
+                <span class="text-mocha block text-[10px]">粉量 / 水量</span>
+                <strong class="text-espresso">${x.dose}g / ${x.water}ml (1:${ratio})</strong>
+              </div>
+              <div class="rounded-xl bg-oat px-3 py-2 border border-warmborder/70">
+                <span class="text-mocha block text-[10px]">水溫</span>
+                <strong class="text-espresso">${x.temp}°C</strong>
+              </div>
+              <div class="rounded-xl bg-oat px-3 py-2 border border-warmborder/70">
+                <span class="text-mocha block text-[10px]">總時間</span>
+                <strong class="text-espresso tabular-nums">${x.time || '—'}</strong>
+              </div>
+            </div>
+
+            ${(x.flavors && x.flavors.length) ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${x.flavors.map((fl) => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-linen text-sienna border border-warmborder">${fl}</span>`).join('')}
+              </div>` : ''}
+
+            ${x.notes ? `<p class="text-xs sm:text-sm text-mocha leading-relaxed bg-oat/50 p-3 rounded-xl border border-warmborder/60 whitespace-pre-line">${x.notes}</p>` : ''}
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-warmborder/70">
+              <button type="button" data-edit-log="${x.id}" class="btn-edit-log px-3 py-1.5 rounded-lg bg-linen hover:bg-warmborder text-espresso text-xs font-semibold transition inline-flex items-center gap-1">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>編輯</span>
+              </button>
+              ${isConfirming ? `
+                <button type="button" data-confirm-del="${x.id}" class="btn-confirm-del px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">確認刪除？</button>
+                <button type="button" class="btn-cancel-del px-3 py-1.5 rounded-lg bg-linen text-mocha text-xs font-semibold transition">取消</button>
+              ` : `
+                <button type="button" data-del-log="${x.id}" class="btn-del-log px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-warmborder text-xs font-semibold transition inline-flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>刪除</span>
+                </button>
+              `}
+            </div>
+          </article>`;
+      }).join('');
+
+      document.querySelectorAll('.btn-edit-log').forEach((b) => b.addEventListener('click', () => editLog(b.dataset.editLog)));
+      document.querySelectorAll('.btn-del-log').forEach((b) => b.addEventListener('click', () => {
+        state.pendingDeleteId = b.dataset.delLog;
+        renderLogs();
+      }));
+      document.querySelectorAll('.btn-cancel-del').forEach((b) => b.addEventListener('click', () => {
+        state.pendingDeleteId = null;
+        renderLogs();
+      }));
+      document.querySelectorAll('.btn-confirm-del').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.confirmDel;
+        state.logs = state.logs.filter((x) => x.id !== id);
+        state.pendingDeleteId = null;
+        saveLogs();
+        renderLogs();
+        showToast('已刪除該筆沖煮紀錄', 'trash-2');
+      }));
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       TAB 3: GEAR (GRINDER CLICKS & DRIPPERS)
+    ========================================================================= */
+    function renderGear() {
+      const activeMethod = GRIND_METHODS.find((m) => m.id === state.grinderMethod) || GRIND_METHODS[0];
+
+      document.getElementById('grinder-method-filters').innerHTML = GRIND_METHODS.map((m) => {
+        const active = m.id === state.grinderMethod;
+        return `
+          <button type="button" data-gmethod="${m.id}" class="gmethod-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            active ? 'bg-espresso text-oat border-espresso shadow-sm' : 'bg-oat text-mocha border-warmborder hover:border-caramel'
+          }">${m.label}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.gmethod-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.grinderMethod = btn.dataset.gmethod;
+          renderGear();
+        });
+      });
+
+      const hl = document.getElementById('coarseness-highlight');
+      hl.style.left = `${activeMethod.left}%`;
+      hl.style.width = `${activeMethod.width}%`;
+      document.getElementById('coarseness-caption').textContent =
+        activeMethod.id === 'all'
+          ? '顯示全部研磨區間（200µm – 1200µm）'
+          : `${activeMethod.label} 建議粒徑：${activeMethod.range}`;
+
+      const cols = activeMethod.id === 'all' ? GRIND_METHODS.slice(1) : [activeMethod];
+
+      document.getElementById('grinder-table-head').innerHTML = `
+        <th class="py-2.5 pr-4 font-bold text-espresso">磨豆機型號</th>
+        <th class="py-2.5 px-3 font-semibold">刻度單位</th>
+        ${cols.map((c) => `<th class="py-2.5 px-3 font-bold text-sienna">${c.label}</th>`).join('')}`;
+
+      document.getElementById('grinder-table-body').innerHTML = GRINDERS.map((g) => `
+        <tr class="hover:bg-oat/60 transition">
+          <td class="py-3 pr-4 font-bold text-espresso">${g.name}</td>
+          <td class="py-3 px-3 text-xs text-mocha">${g.unit}</td>
+          ${cols.map((c) => `<td class="py-3 px-3 font-semibold ${g[c.id] === '不建議' ? 'text-mocha/50' : 'text-espresso'}">${g[c.id]}</td>`).join('')}
+        </tr>`).join('');
+
+      document.getElementById('grinder-mobile-cards').innerHTML = GRINDERS.map((g) => `
+        <div class="rounded-xl bg-oat/70 p-3.5 border border-warmborder space-y-2">
+          <div>
+            <div class="font-bold text-sm text-espresso">${g.name}</div>
+            <div class="text-[11px] text-mocha">${g.unit}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            ${cols.map((c) => `
+              <div class="bg-white rounded-lg px-2.5 py-1.5 border border-warmborder/70">
+                <span class="text-[10px] text-mocha block">${c.label}</span>
+                <strong class="${g[c.id] === '不建議' ? 'text-mocha/50' : 'text-sienna'}">${g[c.id]}</strong>
+              </div>`).join('')}
+          </div>
+        </div>`).join('');
+
+      document.getElementById('drippers-grid').innerHTML = DRIPPERS.map((d) => `
+        <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-base text-espresso">${d.name}</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-linen text-sienna border border-warmborder flex-shrink-0">流速：${d.speed}</span>
+            </div>
+            <div class="text-xs text-mocha">${d.shape}</div>
+            <div class="rounded-xl bg-oat p-3 border border-warmborder/70 space-y-1 text-xs">
+              <div><strong class="text-espresso">風味表現：</strong><span class="text-mocha">${d.flavor}</span></div>
+              <div><strong class="text-espresso">推薦焙度：</strong><span class="text-sienna font-medium">${d.roast}</span></div>
+            </div>
+          </div>
+          <p class="text-xs text-mocha leading-relaxed pt-2 border-t border-warmborder/70 flex items-start gap-1.5">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-caramel flex-shrink-0 mt-0.5"></i><span>${d.tip}</span>
+          </p>
+        </div>`).join('');
+
+      document.getElementById('other-methods-grid').innerHTML = OTHER_BREW_METHODS.map((m) => `
+        <div class="rounded-xl bg-oat/70 p-4 border border-warmborder space-y-2 text-xs">
+          <div class="font-bold text-sm text-espresso">${m.name}</div>
+          <div class="space-y-1 text-mocha">
+            <div><strong class="text-espresso">比例：</strong>${m.ratio}</div>
+            <div><strong class="text-espresso">時間：</strong>${m.time}</div>
+            <div><strong class="text-espresso">研磨：</strong>${m.grind}</div>
+          </div>
+          <p class="text-mocha leading-relaxed pt-1.5 border-t border-warmborder/70">${m.flavor}</p>
+          <p class="text-sienna font-medium leading-relaxed">技巧：${m.tip}</p>
+        </div>`).join('');
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       TAB 4: GREEN BEANS (FREE OPENSTREETMAP LEAFLET MAP, 8 PROCESSES, 15 VARIETIES)
+    ========================================================================= */
+    function initCoffeeMap() {
+      if (coffeeMap || typeof L === 'undefined') return;
+      const mapEl = document.getElementById('coffee-belt-map');
+      if (!mapEl) return;
+
+      coffeeMap = L.map('coffee-belt-map', {
+        center: [12, 30],
+        zoom: 2,
+        minZoom: 2,
+        maxBounds: [[-75, -180], [85, 180]],
+        worldCopyJump: true,
+      });
+
+      // Free Esri World Topographic Map (Default - no API key, works in preview & GitHub Pages)
+      const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
+      });
+
+      // Free Esri World Street Map
+      const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
+      });
+
+      // Free Esri World Satellite Imagery
+      const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
+      });
+
+      esriTopo.addTo(coffeeMap);
+
+      L.control.layers(
+        { '地形地貌圖': esriTopo, '標準街道圖': esriStreet, '衛星實景圖': esriSat },
+        null,
+        { position: 'topright' }
+      ).addTo(coffeeMap);
+
+      // Draw Coffee Belt (23.5°N to 23.5°S)
+      L.rectangle([[-23.5, -180], [23.5, 180]], {
+        color: '#C67D43',
+        weight: 1,
+        dashArray: '5 5',
+        fillColor: '#C67D43',
+        fillOpacity: 0.12,
+        interactive: false,
+      }).addTo(coffeeMap);
+
+      // Draw Equator Line
+      L.polyline([[0, -180], [0, 180]], {
+        color: '#8C4A27',
+        weight: 1,
+        dashArray: '3 5',
+        opacity: 0.45,
+        interactive: false,
+      }).addTo(coffeeMap);
+
+      // Add Origin Markers
+      ORIGINS.forEach((o) => {
+        const marker = L.circleMarker([o.lat, o.lng], {
+          radius: 7,
+          fillColor: o.id === state.selectedOriginId ? '#2C1E1A' : '#C67D43',
+          color: '#FFFFFF',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.95,
+        }).addTo(coffeeMap);
+
+        marker.bindPopup(`
+          <div style="min-width:150px">
+            <div style="font-weight:700;font-size:13px;color:#2C1E1A;margin-bottom:2px;">${o.name}</div>
+            <div style="font-size:11px;color:#8C4A27;margin-bottom:4px;">海拔 ${o.altitude}</div>
+            <div style="font-size:11px;color:#6E5A4F;margin-bottom:6px;">${o.flavors.slice(0, 3).join(' · ')}</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.mapQuery)}" target="_blank" rel="noopener noreferrer"
+               style="display:inline-block;font-size:11px;font-weight:600;color:#C67D43;text-decoration:underline;">開啟 Google 地圖 →</a>
+          </div>
+        `);
+
+        marker.on('click', () => {
+          state.selectedOriginId = o.id;
+          updateMapMarkersAndSpotlight(false);
+        });
+
+        mapMarkers[o.id] = marker;
+      });
+    }
+
+    function updateMapMarkersAndSpotlight(shouldFly = true) {
+      const sel = ORIGINS.find((o) => o.id === state.selectedOriginId) || ORIGINS[0];
+
+      ORIGINS.forEach((o) => {
+        const m = mapMarkers[o.id];
+        if (m) {
+          const active = o.id === sel.id;
+          m.setStyle({
+            radius: active ? 9.5 : 7,
+            fillColor: active ? '#2C1E1A' : '#C67D43',
+            weight: active ? 2.5 : 2,
+          });
+          if (active) m.bringToFront();
+        }
+      });
+
+      if (coffeeMap && shouldFly) {
+        coffeeMap.flyTo([sel.lat, sel.lng], 5, { duration: 0.85 });
+        if (mapMarkers[sel.id]) {
+          mapMarkers[sel.id].openPopup();
+        }
+      }
+
+      document.getElementById('map-spotlight').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-espresso text-oat">目前定位</span>
+              <h3 class="font-bold text-base text-espresso">${sel.name}</h3>
+              <span class="text-xs font-semibold text-sienna inline-flex items-center gap-1"><i data-lucide="mountain" class="w-3.5 h-3.5"></i><span>${sel.altitude}</span></span>
+            </div>
+            <div class="text-xs text-mocha">
+              <strong>代表產區：</strong>${sel.subRegions} ｜ <strong>代表品種：</strong>${sel.varieties}
+            </div>
+            <p class="text-xs text-mocha leading-relaxed">${sel.desc}</p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sel.mapQuery)}" target="_blank" rel="noopener noreferrer"
+             class="flex-shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-oat text-espresso text-xs font-semibold border border-warmborder shadow-sm transition inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-caramel"></i><span>開啟 Google 地圖</span>
+          </a>
+        </div>`;
+      refreshIcons();
+    }
+
+    function renderBeans() {
+      document.querySelectorAll('.beans-sub-btn').forEach((btn) => {
+        const active = btn.dataset.beansSub === state.beansSub;
+        btn.className = `beans-sub-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+          active ? 'bg-espresso text-oat shadow-sm' : 'text-mocha hover:text-espresso'
+        }`;
+      });
+      document.querySelectorAll('.beans-sub-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `beans-${state.beansSub}`);
+      });
+
+      // Region filter pills
+      document.getElementById('origin-region-filters').innerHTML = ORIGIN_REGIONS.map((r) => {
+        const active = r.id === state.originRegion;
+        return `
+          <button type="button" data-oregion="${r.id}" class="oregion-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+            active ? 'bg-espresso text-oat border-espresso' : 'bg-oat text-mocha border-warmborder hover:border-caramel'
+          }">${r.label}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.oregion-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.originRegion = btn.dataset.oregion;
+          renderBeans();
+        });
+      });
+
+      // Origin cards
+      const shownOrigins = state.originRegion === 'all' ? ORIGINS : ORIGINS.filter((o) => o.region === state.originRegion);
+      document.getElementById('beans-origins-grid').innerHTML = shownOrigins.map((o) => {
+        const active = o.id === state.selectedOriginId;
+        return `
+          <div data-origin-card="${o.id}" class="origin-card cursor-pointer bg-white rounded-2xl p-5 border transition-all flex flex-col justify-between space-y-3 ${
+            active ? 'border-caramel ring-2 ring-caramel/20 shadow-md' : 'border-warmborder hover:border-caramel/60 shadow-sm'
+          }">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-base text-espresso">${o.name}</h3>
+                  <div class="text-[11px] text-mocha mt-0.5">${o.subRegions}</div>
+                </div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-linen text-sienna border border-warmborder flex-shrink-0">${o.altitude}</span>
+              </div>
+              <div class="text-[11px] text-sienna font-medium flex items-center gap-1"><i data-lucide="sprout" class="w-3.5 h-3.5 flex-shrink-0"></i><span>代表品種：${o.varieties}</span></div>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                ${o.flavors.map((fl) => `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-oat text-espresso border border-warmborder/80">${fl}</span>`).join('')}
+              </div>
+              <p class="text-xs text-mocha leading-relaxed pt-1">${o.desc}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-warmborder/70 text-xs">
+              <span class="text-caramel font-semibold inline-flex items-center gap-1"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i><span>地圖定位</span></span>
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.mapQuery)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                 class="text-mocha hover:text-espresso font-medium inline-flex items-center gap-1">
+                <span>Google 地圖</span><i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('.origin-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.selectedOriginId = card.dataset.originCard;
+          renderBeans();
+          updateMapMarkersAndSpotlight(true);
+          document.getElementById('coffee-belt-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      // Processing Methods (8)
+      document.getElementById('beans-process-grid').innerHTML = PROCESSES.map((p) => {
+        const barRow = (label, val) => `
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="w-12 text-mocha flex-shrink-0">${label}</span>
+            <div class="flex-1 h-2 rounded-full bg-linen overflow-hidden">
+              <div class="h-full rounded-full bg-caramel" style="width:${val}%"></div>
+            </div>
+            <span class="w-7 text-right font-semibold text-espresso tabular-nums">${val}</span>
+          </div>`;
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-warmborder shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-base text-espresso">${p.name}</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-linen text-sienna border border-warmborder flex-shrink-0">${p.badge}</span>
+            </div>
+            <div class="text-xs text-mocha space-y-1.5 leading-relaxed">
+              <p><strong class="text-espresso">製程：</strong>${p.steps}</p>
+              <p><strong class="text-espresso">風味：</strong>${p.flavor}</p>
+              <p class="text-sienna/90"><strong>注意 / 風險：</strong>${p.risk}</p>
+            </div>
+            <div class="space-y-1.5 pt-2 border-t border-warmborder/70">
+              ${barRow('明亮酸質', p.bars.acid)}
+              ${barRow('熟果甜感', p.bars.sweet)}
+              ${barRow('醇厚度', p.bars.body)}
+              ${barRow('乾淨度', p.bars.clean)}
+            </div>
+          </div>`;
+      }).join('');
+
+      // Varieties (15)
+      document.getElementById('varieties-grid').innerHTML = VARIETIES.map((v) => `
+        <div class="bg-white rounded-2xl p-4 border border-warmborder shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-bold text-sm text-espresso">${v.name}</h4>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-linen text-sienna border border-warmborder flex-shrink-0">${v.badge}</span>
+          </div>
+          <div class="text-[11px] font-medium text-caramel">${v.origin}</div>
+          <p class="text-xs text-mocha leading-relaxed">${v.desc}</p>
+        </div>`).join('');
+
+      if (state.activeTab === 'beans' && state.beansSub === 'origins') {
+        setTimeout(() => {
+          initCoffeeMap();
+          if (coffeeMap) coffeeMap.invalidateSize();
+          updateMapMarkersAndSpotlight(false);
+        }, 40);
+      } else {
+        updateMapMarkersAndSpotlight(false);
+      }
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       TAB 5: ROASTING SCIENCE
+    ========================================================================= */
+    function renderRoasting() {
+      const r = ROAST_LEVELS[state.roastIdx] || ROAST_LEVELS[1];
+
+      document.getElementById('roast-buttons').innerHTML = ROAST_LEVELS.map((lv, idx) => {
+        const active = idx === state.roastIdx;
+        return `
+          <button type="button" data-roast-idx="${idx}" class="roast-lv-btn p-2.5 rounded-xl border transition-all flex flex-col items-center gap-1.5 ${
+            active ? 'bg-espresso text-oat border-espresso shadow-sm' : 'bg-oat text-espresso border-warmborder hover:bg-linen'
+          }">
+            <span class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:${lv.color}"></span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight text-center">${lv.name}</span>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('.roast-lv-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.roastIdx = parseInt(btn.dataset.roastIdx, 10);
+          renderRoasting();
+        });
+      });
+
+      const barRow = (label, val) => `
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-12 text-mocha">${label}</span>
+          <div class="flex-1 h-2.5 rounded-full bg-linen overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${val}%;background:${r.color}"></div>
+          </div>
+          <span class="w-8 text-right font-bold text-espresso tabular-nums">${val}</span>
+        </div>`;
+
+      document.getElementById('roast-detail').innerHTML = `
+        <div class="md:col-span-6 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl border-2 border-warmborder shadow-inner flex-shrink-0" style="background:${r.color}"></div>
+            <div>
+              <h3 class="font-bold text-lg text-espresso">${r.name} <span class="text-xs font-normal text-mocha">(${r.en})</span></h3>
+              <div class="text-xs font-semibold text-sienna">${r.crack}</div>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-mocha leading-relaxed">${r.desc}</p>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl bg-oat p-3 border border-warmborder">
+              <span class="text-mocha block">下豆溫度參考</span>
+              <strong class="text-espresso text-sm">${r.temp}</strong>
+            </div>
+            <div class="rounded-xl bg-oat p-3 border border-warmborder">
+              <span class="text-mocha block">建議手沖水溫</span>
+              <strong class="text-sienna text-sm">${r.waterTemp}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-6 flex flex-col justify-center space-y-2.5 bg-oat/50 p-4 rounded-2xl border border-warmborder/80">
+          ${barRow('酸度', r.bars.acid)}
+          ${barRow('甜感', r.bars.sweet)}
+          ${barRow('醇厚度', r.bars.body)}
+          ${barRow('苦韻', r.bars.bitter)}
+        </div>`;
+
+      document.getElementById('roast-spectrum-strip').innerHTML = `
+        <div class="text-[11px] font-semibold text-mocha mb-2">五段焙度對照光譜（淺焙 → 深焙：水溫遞減、酸度轉甜感與醇厚）</div>
+        <div class="grid grid-cols-5 gap-1.5 text-[10px] sm:text-xs">
+          ${ROAST_LEVELS.map((lv, i) => `
+            <div class="rounded-xl p-2.5 border ${i === state.roastIdx ? 'border-espresso bg-linen shadow-sm' : 'border-warmborder/80 bg-oat/50'}">
+              <div class="font-bold text-espresso truncate">${lv.name}</div>
+              <div class="text-sienna font-semibold mt-0.5">${lv.waterTemp}</div>
+            </div>`).join('')}
+        </div>`;
+
+      // SVG Milestones
+      document.getElementById('roast-milestones-layer').innerHTML = ROAST_MILESTONES.map((m) => {
+        const active = m.id === state.milestoneIdx;
+        return `
+          <g class="roast-dot cursor-pointer" data-mid="${m.id}">
+            <circle cx="${m.x}" cy="${m.y}" r="${active ? 12 : 8}" fill="${active ? '#2C1E1A' : '#FFFFFF'}" stroke="#C67D43" stroke-width="${active ? 3.5 : 2.5}" />
+            <text x="${m.x}" y="${m.y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="${active ? '#FAF7F2' : '#2C1E1A'}">${m.id + 1}</text>
+          </g>`;
+      }).join('');
+
+      document.querySelectorAll('.roast-dot').forEach((g) => {
+        g.addEventListener('click', () => {
+          state.milestoneIdx = parseInt(g.dataset.mid, 10);
+          renderRoasting();
+        });
+      });
+
+      const ms = ROAST_MILESTONES[state.milestoneIdx] || ROAST_MILESTONES[4];
+      document.getElementById('milestone-card').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-espresso text-oat">${ms.phase}</span>
+            <h3 class="font-bold text-base text-espresso">${ms.name}</h3>
+          </div>
+          <span class="text-xs font-semibold text-sienna tabular-nums">約 ${ms.time} · ${ms.temp}</span>
+        </div>
+        <p class="text-xs sm:text-sm text-mocha leading-relaxed">${ms.desc}</p>`;
+
+      // Roasting Techniques Sub-tabs
+      document.querySelectorAll('.roast-tech-btn').forEach((btn) => {
+        const active = btn.dataset.roastTech === state.roastTechSub;
+        btn.className = `roast-tech-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-espresso text-oat shadow-sm' : 'text-mocha hover:text-espresso'
+        }`;
+      });
+
+      const techEl = document.getElementById('roast-tech-content');
+      if (state.roastTechSub === 'machines') {
+        techEl.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="rounded-xl bg-linen p-4 border border-warmborder">
+              <strong class="text-espresso block mb-1.5">烘豆三大熱傳遞原理：</strong>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-mocha">
+                <div><strong class="text-sienna">傳導熱 (Conduction)：</strong>生豆直接接觸高溫滾筒金屬壁，賦予焦糖化與醇厚度。</div>
+                <div><strong class="text-sienna">對流熱 (Convection)：</strong>高溫熱風穿透豆層，加熱最均勻、能保留明亮花果與乾淨度。</div>
+                <div><strong class="text-sienna">輻射熱 (Radiation)：</strong>熱源與高溫滾筒釋放紅外線穿透豆芯，幫助內外熟度一致。</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+                <div class="font-bold text-sm text-espresso">直火式 (Direct Fire)</div>
+                <p class="text-mocha leading-relaxed">滾筒打滿透氣孔，火焰直接接觸生豆。香氣奔放、口感厚實有張力，但控火難度高、容易豆表局部焦黑。</p>
+              </div>
+              <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+                <div class="font-bold text-sm text-espresso">半熱風式 (Half Hot-Air)</div>
+                <p class="text-mocha leading-relaxed">目前精品咖啡界最主流！密閉滾筒加熱搭配後方抽風熱對流，兼顧乾淨度、甜感與醇厚度，穩定度最高。</p>
+              </div>
+              <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+                <div class="font-bold text-sm text-espresso">全熱風式 (Fluid Bed)</div>
+                <p class="text-mocha leading-relaxed">以強勁熱氣流讓咖啡豆懸浮翻滾，加熱極度均勻、脫銀皮徹底，風味最乾淨通透，適合展現淺焙花果香。</p>
+              </div>
+              <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-1.5">
+                <div class="font-bold text-sm text-espresso">遠紅外線 (Infrared)</div>
+                <p class="text-mocha leading-relaxed">利用陶瓷板發射遠紅外線深入豆芯加熱，能大幅縮短烘焙時間並降低表面灼傷風險，甜感表現極佳。</p>
+              </div>
+            </div>
+          </div>`;
+      } else if (state.roastTechSub === 'metrics') {
+        techEl.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
+              <div class="font-bold text-sm text-espresso">RoR 升溫率 (Rate of Rise)</div>
+              <p class="text-mocha leading-relaxed">指「每分鐘豆溫上升的度數（°C/min）」。理想精品曲線應呈現<strong>平穩遞減（Declining RoR）</strong>，避免一爆前突然停滯（Crash）或暴衝（Flick），才能確保甜感乾淨不雜亂。</p>
+            </div>
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
+              <div class="font-bold text-sm text-espresso">DTR 發展時間比 (Development Time Ratio)</div>
+              <p class="text-mocha leading-relaxed">公式：<code>一爆到下豆時間 ÷ 總烘焙時間</code>。淺焙手沖常落在 <strong>12%–18%</strong>（保留花果酸質）；中焙與義式常落在 <strong>18%–24%</strong>（建立焦糖甜感與厚實度）。</p>
+            </div>
+            <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
+              <div class="font-bold text-sm text-espresso">火力與風門的黃金協作</div>
+              <p class="text-mocha leading-relaxed"><strong>火力</strong>決定熱能供給，<strong>風門</strong>決定排煙與對流強度。脫水期維持適中風門保溫；進入梅納與一爆後逐步加大風門排除銀皮與焦煙，避免產生煙燻雜味。</p>
+            </div>
+          </div>`;
+      } else {
+        techEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+            <div class="rounded-xl bg-amber-50/70 p-4 border border-amber-200 space-y-1.5">
+              <div class="font-bold text-sm text-amber-900 flex items-center gap-1.5"><i data-lucide="sprout" class="w-4 h-4"></i><span>夾生 / 發展不足 (Under)</span></div>
+              <p class="text-mocha leading-relaxed">豆芯未熟透、表面顏色偏淺，喝起來有明顯青草、生花生、紙板與刺激尖酸感。</p>
+            </div>
+            <div class="rounded-xl bg-orange-50/70 p-4 border border-orange-200 space-y-1.5">
+              <div class="font-bold text-sm text-orange-900 flex items-center gap-1.5"><i data-lucide="package" class="w-4 h-4"></i><span>烘烤味 / 悶熟 (Baked)</span></div>
+              <p class="text-mocha leading-relaxed">中後段火力不足導致升溫率停滯過久，香氣喪失，喝起來平淡無趣像乾吐司或厚紙板。</p>
+            </div>
+            <div class="rounded-xl bg-rose-50/70 p-4 border border-rose-200 space-y-1.5">
+              <div class="font-bold text-sm text-rose-900 flex items-center gap-1.5"><i data-lucide="flame" class="w-4 h-4"></i><span>豆表灼傷 (Scorching)</span></div>
+              <p class="text-mocha leading-relaxed">入豆爐溫過高或轉速太慢，豆子平面貼著高溫滾筒烤焦出現黑斑，產生明顯煙燻焦苦味。</p>
+            </div>
+            <div class="rounded-xl bg-stone-100 p-4 border border-stone-300 space-y-1.5">
+              <div class="font-bold text-sm text-espresso flex items-center gap-1.5"><i data-lucide="circle-dot" class="w-4 h-4"></i><span>豆尖焦黑 (Tipping)</span></div>
+              <p class="text-mocha leading-relaxed">中後段火力過猛，熱量集中於豆子胚芽尖端造成局部碳化黑點，尾韻會出現尖銳苦澀感。</p>
+            </div>
+          </div>`;
+      }
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       TAB 6: ESPRESSO (CALCULATOR, DIAGNOSIS, 18 DRINKS + DETAIL MODAL)
+    ========================================================================= */
+    function getDrinkCupType(drinkId) {
+      if (['espresso', 'ristretto', 'lungo', 'romano', 'macchiato'].includes(drinkId)) return 'demitasse';
+      if (['piccolo', 'cortado', 'dirty', 'bombon'].includes(drinkId)) return 'glass';
+      if (drinkId === 'sicilian') return 'iced';
+      if (drinkId === 'affogato') return 'dessert';
+      return 'mug';
+    }
+
+    function renderDrinkCupSVG(d, suffix = 'card') {
+      const type = getDrinkCupType(d.id);
+      const clipId = `cup-clip-${d.id}-${suffix}`;
+      const isDarkBg = (hex) => ['#3E2417', '#2C160C', '#5C3723', '#78350F'].includes(hex);
+
+      // Define cup geometry & liquid inner bounds per vessel type
+      const specs = {
+        mug: {
+          bodyPath: 'M 23 26 L 89 26 L 84 74 Q 82 89 56 89 Q 30 89 28 74 Z',
+          topY: 28,
+          bottomY: 89,
+          centerX: 56,
+          fillScale: 1,
+          hasSteam: true,
+        },
+        demitasse: {
+          bodyPath: 'M 30 38 L 82 38 L 78 74 Q 76 87 56 87 Q 36 87 34 74 Z',
+          topY: 40,
+          bottomY: 87,
+          centerX: 56,
+          fillScale: 1.75,
+          hasSteam: true,
+        },
+        glass: {
+          bodyPath: 'M 28 22 L 92 22 L 84 84 Q 83 92 60 92 Q 37 92 36 84 Z',
+          topY: 24,
+          bottomY: 88,
+          centerX: 60,
+          fillScale: 1.05,
+          hasSteam: false,
+        },
+        iced: {
+          bodyPath: 'M 33 20 L 87 20 L 82 90 Q 81 96 60 96 Q 39 96 38 90 Z',
+          topY: 22,
+          bottomY: 92,
+          centerX: 60,
+          fillScale: 1.02,
+          hasSteam: false,
+        },
+        dessert: {
+          bodyPath: 'M 22 25 L 98 25 Q 95 68 60 72 Q 25 68 22 25 Z',
+          topY: 27,
+          bottomY: 72,
+          centerX: 60,
+          fillScale: 1.05,
+          hasSteam: false,
+        },
+      };
+
+      const sp = specs[type];
+      const innerH = sp.bottomY - sp.topY;
+
+      // Stack drink layers bottom-up inside the cup clipPath
+      let curY = sp.bottomY;
+      const reversedLayers = [...d.layers].reverse();
+      const rawTotal = reversedLayers.reduce((sum, l) => sum + l.h, 0);
+      const effectiveScale = rawTotal * sp.fillScale > 94 ? 94 / rawTotal : sp.fillScale;
+
+      const layersSvg = reversedLayers
+        .map((l) => {
+          const hPx = (l.h * effectiveScale / 100) * innerH;
+          const yTop = curY - hPx;
+          const textY = yTop + hPx / 2 + 3;
+          const showLabel = suffix === 'card' && hPx >= 11;
+          const textColor = isDarkBg(l.bg) ? '#FAF7F2' : '#2C1E1A';
+          curY = yTop;
+          return `
+            <rect x="16" y="${yTop.toFixed(1)}" width="88" height="${(hPx + 0.6).toFixed(1)}" fill="${l.bg}" />
+            <line x1="18" y1="${yTop.toFixed(1)}" x2="102" y2="${yTop.toFixed(1)}" stroke="rgba(44,30,26,0.08)" stroke-width="0.7" />
+            ${showLabel ? `<text x="${sp.centerX}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${textColor}">${l.label}</text>` : ''}
+          `;
+        })
+        .join('');
+
+      // Vessel-specific details (handles, saucers, ice cubes, straw, stem, steam)
+      let backDecor = '';
+      let frontDecor = '';
+
+      if (sp.hasSteam) {
+        const sy = type === 'demitasse' ? 12 : 0;
+        backDecor += `
+          <g stroke="#C67D43" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.45">
+            <path d="M 46 ${18 + sy} Q 43 ${13 + sy} 46 ${8 + sy}" />
+            <path d="M 56 ${16 + sy} Q 59 ${11 + sy} 56 ${6 + sy}" />
+            <path d="M 66 ${18 + sy} Q 63 ${13 + sy} 66 ${8 + sy}" />
+          </g>`;
+      }
+
+      if (type === 'mug') {
+        backDecor += `
+          <path d="M 88 35 C 107 35, 107 69, 85 69" fill="none" stroke="#2C1E1A" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M 88 35 C 107 35, 107 69, 85 69" fill="none" stroke="#FAF7F2" stroke-width="2" stroke-linecap="round" />
+          <ellipse cx="56" cy="94" rx="42" ry="6" fill="#EAE0D5" stroke="#2C1E1A" stroke-width="1.6" />
+          <ellipse cx="56" cy="92.5" rx="28" ry="3" fill="#FAF7F2" opacity="0.8" />`;
+        frontDecor += `
+          <path d="M 31 32 Q 32 62 38 78" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.45" />`;
+      } else if (type === 'demitasse') {
+        backDecor += `
+          <path d="M 81 46 C 98 46, 98 71, 79 71" fill="none" stroke="#2C1E1A" stroke-width="5" stroke-linecap="round" />
+          <path d="M 81 46 C 98 46, 98 71, 79 71" fill="none" stroke="#FAF7F2" stroke-width="1.8" stroke-linecap="round" />
+          <ellipse cx="56" cy="92" rx="35" ry="5.5" fill="#EAE0D5" stroke="#2C1E1A" stroke-width="1.6" />
+          <ellipse cx="56" cy="90.8" rx="22" ry="2.6" fill="#FAF7F2" opacity="0.8" />`;
+        frontDecor += `
+          <path d="M 37 44 Q 38 64 42 77" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />`;
+      } else if (type === 'glass') {
+        backDecor += `<ellipse cx="60" cy="97" rx="30" ry="4" fill="#EAE0D5" opacity="0.85" />`;
+        frontDecor += `
+          <path d="M 36 86 Q 60 93 84 86 L 83 90 Q 60 96 37 90 Z" fill="#FFFFFF" opacity="0.55" />
+          <line x1="36" y1="28" x2="41" y2="82" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+          <line x1="43" y1="28" x2="46" y2="76" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.35" />`;
+      } else if (type === 'iced') {
+        backDecor += `
+          <line x1="74" y1="5" x2="64" y2="48" stroke="#C67D43" stroke-width="3.2" stroke-linecap="round" />
+          <ellipse cx="60" cy="100" rx="28" ry="4" fill="#EAE0D5" opacity="0.85" />`;
+        frontDecor += `
+          <rect x="43" y="34" width="11" height="11" rx="2.5" transform="rotate(-10 48 39)" fill="#FFFFFF" fill-opacity="0.42" stroke="#FFFFFF" stroke-width="1" />
+          <rect x="61" y="39" width="11" height="11" rx="2.5" transform="rotate(14 66 44)" fill="#FFFFFF" fill-opacity="0.42" stroke="#FFFFFF" stroke-width="1" />
+          <line x1="40" y1="26" x2="43" y2="86" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.45" />`;
+      } else if (type === 'dessert') {
+        backDecor += `
+          <ellipse cx="60" cy="98" rx="28" ry="4" fill="#EAE0D5" opacity="0.85" />
+          <path d="M 55 71 L 65 71 L 67 90 L 82 95 L 38 95 L 53 90 Z" fill="#FAF7F2" stroke="#2C1E1A" stroke-width="1.8" stroke-linejoin="round" />`;
+        frontDecor += `
+          <path d="M 30 32 Q 33 54 46 64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />`;
+      }
+
+      const sizeClass = suffix === 'modal' ? 'w-20 h-20' : 'w-28 h-28';
+      return `
+        <svg viewBox="0 0 120 106" class="${sizeClass} drop-shadow-sm flex-shrink-0 select-none" aria-hidden="true">
+          <defs>
+            <clipPath id="${clipId}">
+              <path d="${sp.bodyPath}" />
+            </clipPath>
+          </defs>
+          ${backDecor}
+          <path d="${sp.bodyPath}" fill="#FFFFFF" />
+          <g clip-path="url(#${clipId})">
+            ${layersSvg}
+            ${frontDecor}
+          </g>
+          <path d="${sp.bodyPath}" fill="none" stroke="#2C1E1A" stroke-width="2" stroke-linejoin="round" />
+        </svg>`;
+    }
+
+    function renderEspresso() {
+      const yieldVal = Math.round(state.espDose * state.espRatio);
+      document.getElementById('esp-dose-val').textContent = `${state.espDose}g`;
+      document.getElementById('esp-dose-slider').value = state.espDose;
+      document.getElementById('esp-ratio-val').textContent = `1 : ${state.espRatio.toFixed(1)}`;
+      document.getElementById('esp-ratio-slider').value = state.espRatio;
+      document.getElementById('esp-yield-val').textContent = `${yieldVal}g`;
+
+      let styleTag = '標準義式 Normale';
+      let timeText = '25–30 秒';
+      let noteText = '最均衡的黃金萃取比例，酸甜苦醇協調，單喝或加奶都適合。';
+      if (state.espRatio < 1.75) {
+        styleTag = '短萃 Ristretto';
+        timeText = '24–28 秒';
+        noteText = '僅取前段精華，口感如糖漿般濃稠甜美、苦味極低，是澳白與 Dirty 的首選基底。';
+      } else if (state.espRatio > 2.45) {
+        styleTag = '長萃 Lungo';
+        timeText = '28–35 秒';
+        noteText = '口感輕盈清爽、香氣延展佳，特別適合淺焙單品豆（SOE）展現花果層次。';
+      }
+      document.getElementById('esp-style-tag').textContent = styleTag;
+      document.getElementById('esp-time-val').textContent = timeText;
+      document.getElementById('esp-flavor-note').textContent = noteText;
+
+      document.querySelectorAll('.esp-preset-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.espRatio);
+        const active = Math.abs(val - state.espRatio) < 0.05;
+        btn.className = `esp-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+          active ? 'bg-espresso text-oat border-espresso' : 'bg-oat text-mocha border-warmborder hover:border-caramel'
+        }`;
+      });
+
+      // Troubleshooter
+      document.getElementById('troubleshooter-btns').innerHTML = TROUBLESHOOT_DATA.map((t) => {
+        const active = t.id === state.troubleId;
+        return `
+          <button type="button" data-trouble="${t.id}" class="trouble-btn text-left p-3 rounded-xl border text-xs font-semibold transition ${
+            active ? 'bg-espresso text-oat border-espresso shadow-sm' : 'bg-oat/70 text-espresso border-warmborder hover:bg-linen'
+          }">${t.label}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.trouble-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.troubleId = btn.dataset.trouble;
+          renderEspresso();
+        });
+      });
+
+      const tr = TROUBLESHOOT_DATA.find((t) => t.id === state.troubleId) || TROUBLESHOOT_DATA[0];
+      document.getElementById('troubleshooter-result').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-espresso text-oat">${tr.badge}</span>
+            <h3 class="font-bold text-base text-espresso">${tr.label}</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-mocha"><strong>常見現象：</strong>${tr.symptom}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="bg-white rounded-xl p-3.5 border border-warmborder space-y-1.5">
+              <div class="font-bold text-sienna flex items-center gap-1.5"><i data-lucide="search" class="w-3.5 h-3.5"></i><span>可能原因</span></div>
+              <ul class="text-mocha space-y-1 list-disc list-inside">${tr.causes.map((c) => `<li>${c}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-warmborder space-y-1.5">
+              <div class="font-bold text-emerald-700 flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5"></i><span>逐步調整建議</span></div>
+              <ul class="text-mocha space-y-1 list-disc list-inside">${tr.fixes.map((f) => `<li>${f}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </div>`;
+
+      // Drink Category Filters
+      document.getElementById('drink-cat-filters').innerHTML = DRINK_CATEGORIES.map((c) => {
+        const active = c.id === state.drinkCat;
+        return `
+          <button type="button" data-dcat="${c.id}" class="dcat-btn px-3 py-1 rounded-lg text-xs font-semibold border transition ${
+            active ? 'bg-espresso text-oat border-espresso' : 'bg-oat text-mocha border-warmborder hover:border-caramel'
+          }">${c.label}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.dcat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.drinkCat = btn.dataset.dcat;
+          renderEspresso();
+        });
+      });
+
+      // 18 Drinks Gallery
+      const shownDrinks = state.drinkCat === 'all' ? DRINKS : DRINKS.filter((d) => d.cat === state.drinkCat);
+      document.getElementById('drinks-grid').innerHTML = shownDrinks.map((d) => `
+        <button type="button" data-drink-id="${d.id}" class="drink-card text-left bg-oat/70 hover:bg-linen rounded-2xl p-4 border border-warmborder hover:border-caramel transition-all flex flex-col justify-between space-y-2.5 group">
+          <div class="w-full flex flex-col items-center pt-1 group-hover:-translate-y-0.5 transition-transform duration-200">
+            ${renderDrinkCupSVG(d, 'card')}
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <div class="font-bold text-sm text-espresso group-hover:text-sienna transition truncate">${d.name}</div>
+              <span class="text-[10px] text-caramel font-semibold flex-shrink-0">看作法 →</span>
+            </div>
+            <div class="text-[11px] text-mocha truncate">${d.en}</div>
+            <div class="text-[10px] text-sienna font-medium pt-0.5 truncate">${d.ratio}</div>
+          </div>
+        </button>`).join('');
+
+      document.querySelectorAll('.drink-card').forEach((card) => {
+        card.addEventListener('click', () => openDrinkModal(card.dataset.drinkId));
+      });
+      refreshIcons();
+    }
+
+    function openDrinkModal(drinkId) {
+      const d = DRINKS.find((x) => x.id === drinkId);
+      if (!d) return;
+      document.getElementById('dm-title').textContent = d.name;
+      document.getElementById('dm-en').textContent = d.en;
+      document.getElementById('dm-ratio').textContent = `黃金比例：${d.ratio}`;
+
+      document.getElementById('dm-body').innerHTML = `
+        <div class="flex items-center gap-4 bg-oat p-4 rounded-2xl border border-warmborder">
+          ${renderDrinkCupSVG(d, 'modal')}
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-sienna flex items-center gap-1.5"><i data-lucide="cup-soda" class="w-3.5 h-3.5"></i><span>建議杯量與溫度</span></div>
+            <div class="text-sm font-bold text-espresso">${d.sizeTemp}</div>
+            <div class="text-mocha">比例參考：${d.ratio}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-sm text-espresso flex items-center gap-1.5"><i data-lucide="clipboard-list" class="w-4 h-4 text-caramel"></i><span>咖啡師實戰作法步驟</span></h4>
+          <ol class="space-y-2 text-xs sm:text-sm text-mocha">
+            ${d.steps
+              .map(
+                (st, i) => `
+              <li class="flex items-start gap-2.5 bg-linen/50 p-3 rounded-xl border border-warmborder/70">
+                <span class="w-5 h-5 rounded-full bg-espresso text-oat text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">${i + 1}</span>
+                <span class="leading-relaxed">${st}</span>
+              </li>`
+              )
+              .join('')}
+          </ol>
+        </div>
+
+        <div class="rounded-2xl bg-linen p-4 border border-warmborder space-y-2 text-xs sm:text-sm">
+          <h4 class="font-bold text-espresso flex items-center gap-1.5"><i data-lucide="sprout" class="w-4 h-4 text-caramel"></i><span>建議搭配豆子類別</span></h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-white p-2.5 rounded-xl border border-warmborder/80">
+              <span class="text-mocha block">推薦焙度</span>
+              <strong class="text-sienna">${d.bean.roast}</strong>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-warmborder/80">
+              <span class="text-mocha block">推薦產區 / 配方方向</span>
+              <strong class="text-espresso">${d.bean.origin}</strong>
+            </div>
+          </div>
+          <p class="text-xs text-mocha leading-relaxed pt-1"><strong>選豆理由：</strong>${d.bean.reason}</p>
+        </div>
+
+        <div class="rounded-xl bg-amber-50/80 p-3.5 border border-amber-200 text-xs text-amber-950 leading-relaxed flex items-start gap-2">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5"></i><span><strong>咖啡師小秘訣：</strong>${d.tip}</span>
+        </div>`;
+
+      refreshIcons();
+      const modal = document.getElementById('drink-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDrinkModal() {
+      const modal = document.getElementById('drink-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       TAB 7: SENSORY & CUPPING GUIDE
+    ========================================================================= */
+    function renderCupping() {
+      document.getElementById('flavor-wheel-grid').innerHTML = FLAVOR_WHEEL_CATS.map((f) => `
+        <div class="rounded-2xl bg-oat/70 p-4 border border-warmborder space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-espresso">${f.name}</h3>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-sienna border border-warmborder">${f.badge}</span>
+          </div>
+          <div class="text-xs font-semibold text-caramel">${f.notes}</div>
+          <p class="text-xs text-mocha leading-relaxed">${f.example}</p>
+        </div>`).join('');
+
+      document.getElementById('acids-grid').innerHTML = COFFEE_ACIDS.map((a) => `
+        <div class="rounded-xl bg-linen/70 p-4 border border-warmborder space-y-1.5 text-xs">
+          <div class="font-bold text-sm text-espresso">${a.name}</div>
+          <div class="font-semibold text-sienna">${a.taste}</div>
+          <p class="text-mocha leading-relaxed">${a.feel}</p>
+        </div>`).join('');
+
+      document.getElementById('cupping-steps-grid').innerHTML = CUPPING_STEPS.map((c) => `
+        <div class="rounded-xl bg-oat/70 p-4 border border-warmborder space-y-1.5 text-xs">
+          <div class="font-bold text-sm text-sienna">${c.step}</div>
+          <p class="text-mocha leading-relaxed">${c.desc}</p>
+        </div>`).join('');
+      refreshIcons();
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & INITIALIZATION
+    ========================================================================= */
+    function initEvents() {
+      // Global Search Modal
+      document.getElementById('btn-open-search').addEventListener('click', openSearchModal);
+      document.getElementById('search-close').addEventListener('click', closeSearchModal);
+      document.getElementById('global-search-input').addEventListener('input', (e) => {
+        renderSearchResults(e.target.value);
+      });
+      document.getElementById('search-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'search-modal') closeSearchModal();
+      });
+
+      // Main Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Pour-over controls
+      document.getElementById('dose-minus').addEventListener('click', () => {
+        if (state.dose > 10) {
+          state.dose -= 1;
+          renderPourOver();
+        }
+      });
+      document.getElementById('dose-plus').addEventListener('click', () => {
+        if (state.dose < 30) {
+          state.dose += 1;
+          renderPourOver();
+        }
+      });
+      document.getElementById('dose-slider').addEventListener('input', (e) => {
+        state.dose = parseInt(e.target.value, 10);
+        renderPourOver();
+      });
+      document.getElementById('ratio-slider').addEventListener('input', (e) => {
+        state.ratio = parseFloat(e.target.value);
+        renderPourOver();
+      });
+      document.getElementById('temp-slider').addEventListener('input', (e) => {
+        state.temp = parseInt(e.target.value, 10);
+        renderPourOver();
+      });
+
+      document.getElementById('sound-toggle').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('sound-icon').innerHTML = state.soundOn
+          ? '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>'
+          : '<i data-lucide="volume-x" class="w-3.5 h-3.5"></i>';
+        document.getElementById('sound-label').textContent = state.soundOn ? '提示音：開' : '提示音：關';
+        refreshIcons();
+      });
+      document.getElementById('btn-start-pause').addEventListener('click', startPauseTimer);
+      document.getElementById('btn-reset').addEventListener('click', resetTimer);
+      document.getElementById('btn-next').addEventListener('click', jumpNextStep);
+
+      // Pour-over guide sub-tabs
+      document.querySelectorAll('.po-guide-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.poGuideSub = btn.dataset.poGuide;
+          renderPoGuide();
+        });
+      });
+
+      // Send current pour-over params to Log
+      document.getElementById('btn-send-to-log').addEventListener('click', () => {
+        const { recipe, totalWater, totalDuration } = computePourData();
+        resetLogForm();
+        document.getElementById('f-dose').value = state.dose;
+        document.getElementById('f-water').value = totalWater;
+        document.getElementById('f-temp').value = state.temp;
+        document.getElementById('f-time').value = formatClock(state.elapsed > 0 ? state.elapsed : totalDuration);
+        document.getElementById('f-notes').value = `使用「${recipe.name}」配方沖煮（建議研磨：${recipe.grind}）。\n`;
+        switchTab('logs');
+        toggleLogForm(true);
+        showToast('已將手沖參數帶入沖煮日誌！', 'notebook-pen');
+      });
+
+      // Log Form Controls
+      document.getElementById('btn-toggle-log-form').addEventListener('click', () => {
+        if (!state.formOpen && !document.getElementById('log-edit-id').value) {
+          resetLogForm();
+        }
+        toggleLogForm();
+      });
+      document.getElementById('btn-cancel-log').addEventListener('click', () => toggleLogForm(false));
+      document.getElementById('btn-reset-log-form').addEventListener('click', resetLogForm);
+
+      document.getElementById('log-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('log-edit-id').value;
+        const entry = {
+          id: editId || `log-${Date.now()}`,
+          date: document.getElementById('f-date').value,
+          bean: document.getElementById('f-bean').value.trim(),
+          roast: document.getElementById('f-roast').value,
+          process: document.getElementById('f-process').value,
+          dripper: document.getElementById('f-dripper').value,
+          grinder: document.getElementById('f-grinder').value.trim(),
+          dose: parseFloat(document.getElementById('f-dose').value) || 15,
+          water: parseFloat(document.getElementById('f-water').value) || 225,
+          temp: parseFloat(document.getElementById('f-temp').value) || 91,
+          time: document.getElementById('f-time').value.trim(),
+          rating: state.formRating,
+          flavors: [...state.formFlavors],
+          notes: document.getElementById('f-notes').value.trim(),
+        };
+        if (editId) {
+          state.logs = state.logs.map((x) => (x.id === editId ? entry : x));
+          showToast('已更新沖煮紀錄', 'check-circle-2');
+        } else {
+          state.logs.unshift(entry);
+          showToast('已新增一筆沖煮紀錄', 'check-circle-2');
+        }
+        saveLogs();
+        resetLogForm();
+        toggleLogForm(false);
+        renderLogs();
+      });
+
+      // Log search & filters
+      document.getElementById('log-search').addEventListener('input', renderLogs);
+      document.getElementById('log-filter-roast').addEventListener('change', renderLogs);
+      document.getElementById('log-filter-rating').addEventListener('change', renderLogs);
+
+      // Export JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `coffee-lab-logs-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載沖煮日誌 JSON 備份檔', 'download');
+      });
+
+      // Import JSON
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            state.logs = parsed;
+            saveLogs();
+            renderLogs();
+            showToast(`成功匯入 ${parsed.length} 筆沖煮紀錄！`, 'upload');
+          } catch (err) {
+            showToast('匯入失敗，請確認為正確的 JSON 備份檔', 'alert-triangle');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Beans sub-tabs & Reset Map View
+      document.querySelectorAll('.beans-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.beansSub = btn.dataset.beansSub;
+          renderBeans();
+        });
+      });
+      document.getElementById('btn-reset-map').addEventListener('click', () => {
+        if (coffeeMap) {
+          coffeeMap.closePopup();
+          coffeeMap.flyTo([12, 30], 2, { duration: 0.8 });
+        }
+      });
+
+      // Roasting tech sub-tabs
+      document.querySelectorAll('.roast-tech-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.roastTechSub = btn.dataset.roastTech;
+          renderRoasting();
+        });
+      });
+
+      // Espresso sliders & presets
+      document.getElementById('esp-dose-slider').addEventListener('input', (e) => {
+        state.espDose = parseFloat(e.target.value);
+        renderEspresso();
+      });
+      document.getElementById('esp-ratio-slider').addEventListener('input', (e) => {
+        state.espRatio = parseFloat(e.target.value);
+        renderEspresso();
+      });
+      document.querySelectorAll('.esp-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.espRatio = parseFloat(btn.dataset.espRatio);
+          renderEspresso();
+        });
+      });
+
+      // Drink Modal close events
+      document.getElementById('dm-close').addEventListener('click', closeDrinkModal);
+      document.getElementById('drink-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'drink-modal') closeDrinkModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const isOpen = !document.getElementById('search-modal').classList.contains('hidden');
+          if (isOpen) closeSearchModal();
+          else openSearchModal();
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeDrinkModal();
+          closeSearchModal();
+        }
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLogs();
+      resetLogForm();
+      initEvents();
+      switchTab('pourover');
+      renderPourOver();
+      renderPoGuide();
+      renderLogs();
+      renderGear();
+      renderBeans();
+      renderRoasting();
+      renderEspresso();
+      renderCupping();
+      refreshIcons();
+    });
+
+    // Extra safety pass once all external CDN scripts finish loading
+    window.addEventListener('load', refreshIcons);
+  </script>
+</body>
+</html>
