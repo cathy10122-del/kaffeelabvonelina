@@ -9,13 +9,13 @@
     ];
 
     const GRINDERS = [
-      { name: 'Comandante C40 (MK4)', unit: '退格數 (Clicks)', espresso: '8–12 格', aero: '16–20 格', v60: '22–26 格', flat: '25–29 格', french: '30–36 格' },
-      { name: '1Zpresso K-Ultra', unit: '外調數字 (1圈=10)', espresso: '2.5–3.8', aero: '5.0–6.2', v60: '6.5–7.8', flat: '7.5–8.5', french: '8.8–10.0' },
+      { name: 'Comandante C40 (MK4)', unit: '退格數 (Clicks)', espresso: '8–12 格', aero: '16–20 格', v60: '22–26 格', flat: '25–29 格', french: '28–35 格' },
+      { name: '1Zpresso K-Ultra', unit: '外調數字 (1圈=10)', espresso: '2.5–3.8', aero: '5.0–6.2', v60: '7.0–7.8', flat: '7.5–8.5', french: '8.8–10.0' },
       { name: '1Zpresso ZP6 Special', unit: '外調數字 (手沖專用)', espresso: '不建議', aero: '3.2–4.2', v60: '4.5–5.5', flat: '5.2–6.0', french: '6.0–7.0' },
-      { name: '1Zpresso J-Ultra', unit: '外調圈數.格 (義式專用)', espresso: '1.1.0–1.5.0', aero: '2.0.0–2.4.0', v60: '2.8.0–3.4.0', flat: '3.3.0–3.8.0', french: '4.0.0–4.6.0' },
-      { name: '泰摩 Timemore C3', unit: '退格數 (Clicks)', espresso: '7–9 格', aero: '12–14 格', v60: '15–18 格', flat: '18–20 格', french: '22–26 格' },
+      { name: '1Zpresso J-Ultra', unit: '圈.數字.格 (例如 1.3.2)', espresso: '1.1.0–1.5.0', aero: '2.0.0–2.4.0', v60: '2.8.0–3.4.0', flat: '3.3.0–3.8.0', french: '4.0.0–4.6.0' },
+      { name: '泰摩 Timemore C3', unit: '退格數 (Clicks)｜愛樂壓、平底為推估值', espresso: '7–9 格', aero: '11–13 格', v60: '13–16 格', flat: '15–17 格', french: '17–20 格' },
       { name: 'Fellow Ode Gen 2', unit: '刻度數字 (1–11)', espresso: '不建議', aero: '3–4.2', v60: '4.2–6', flat: '5.2–7', french: '8–10' },
-      { name: '小飛馬 600N (鬼齒/平刀)', unit: '刻度盤 (1–8)', espresso: '1–1.5 (勉強)', aero: '2.5–3', v60: '3.5–4.5', flat: '4–5', french: '6–7.5' },
+      { name: '小飛馬 600N', unit: '刻度盤 (1–8)｜經驗值，無官方資料', espresso: '1–1.5 (勉強)', aero: '2.5–3', v60: '3.5–4.5', flat: '4–5', french: '6–7.5' },
       { name: 'Niche Zero', unit: '無段刻度 (0–50)', espresso: '12–20', aero: '28–35', v60: '38–46', flat: '44–50', french: '50+ (過圈)' },
     ];
 
