@@ -162,7 +162,20 @@
       document.querySelectorAll('.oregion-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.originRegion = btn.dataset.oregion;
+          const inRegion = state.originRegion === 'all' ? ORIGINS : ORIGINS.filter((o) => o.region === state.originRegion);
+          // 目前選取的產區不在這個分類時，改選該分類的第一個，讓圓點與資訊卡跟著換
+          if (!inRegion.some((o) => o.id === state.selectedOriginId)) {
+            state.selectedOriginId = inRegion[0].id;
+          }
           renderBeans();
+          if (coffeeMap) {
+            coffeeMap.closePopup();
+            if (state.originRegion === 'all') {
+              coffeeMap.flyTo([12, 30], 2, { duration: 0.8 });
+            } else {
+              coffeeMap.flyToBounds(L.latLngBounds(inRegion.map((o) => [o.lat, o.lng])), { padding: [40, 40], maxZoom: 5, duration: 0.8 });
+            }
+          }
         });
       });
 
