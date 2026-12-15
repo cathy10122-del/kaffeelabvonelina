@@ -1,0 +1,63 @@
+    // 5. Roasting Data
+    const ROAST_LEVELS = [
+      {
+        name: '極淺 / 淺焙',
+        en: 'Light Roast',
+        color: '#C68B59',
+        temp: '192°C – 198°C',
+        crack: '一爆初～一爆中下豆',
+        waterTemp: '92°C – 95°C',
+        bars: { acid: 92, sweet: 78, body: 50, bitter: 18 },
+        desc: '最大程度保留產區風土、花香與明亮果酸，豆表乾燥無油光，適合手沖單品細品層次。',
+      },
+      {
+        name: '淺中焙',
+        en: 'Light-Medium',
+        color: '#A66A3E',
+        temp: '198°C – 205°C',
+        crack: '一爆結束前後下豆',
+        waterTemp: '90°C – 93°C',
+        bars: { acid: 76, sweet: 88, body: 68, bitter: 32 },
+        desc: '精品手沖最受歡迎的黃金區間！果酸轉為圓潤柔和，同時焦糖化帶出飽滿蜂蜜與核果甜感。',
+      },
+      {
+        name: '中焙',
+        en: 'Medium Roast',
+        color: '#7F4B2A',
+        temp: '205°C – 212°C',
+        crack: '一爆結束後至二爆前',
+        waterTemp: '88°C – 91°C',
+        bars: { acid: 55, sweet: 90, body: 80, bitter: 50 },
+        desc: '酸甜苦醇達到絕佳平衡，展現烤榛果、焦糖、牛奶巧克力香氣，手沖與現代精品義式皆適用。',
+      },
+      {
+        name: '中深焙',
+        en: 'Medium-Dark',
+        color: '#552E18',
+        temp: '213°C – 220°C',
+        crack: '進入二爆初期下豆',
+        waterTemp: '84°C – 88°C',
+        bars: { acid: 32, sweet: 74, body: 92, bitter: 72 },
+        desc: '豆表開始泛出細微油光，口感厚重濃郁，帶有黑巧克力、焦糖苦甜與堅果油脂感，極適合搭配牛奶。',
+      },
+      {
+        name: '深焙',
+        en: 'Dark Roast',
+        color: '#32190D',
+        temp: '221°C – 230°C',
+        crack: '二爆密集後下豆',
+        waterTemp: '80°C – 85°C',
+        bars: { acid: 15, sweet: 52, body: 96, bitter: 92 },
+        desc: '豆表烏黑油亮，烘焙煙燻與炭烤可可風味主導，幾乎無酸度，適合傳統義式、冰滴或日式法蘭絨。',
+      },
+    ];
+
+    const ROAST_MILESTONES = [
+      { id: 0, x: 65, y: 95, time: '0:00', temp: '190°C (爐溫)', name: '1. 入豆 (Charge)', phase: '脫水期', desc: '將常溫生豆投入已預熱的烘豆機滾筒中，高溫熱能開始迅速接觸生豆表面。' },
+      { id: 1, x: 130, y: 218, time: '1:25', temp: '95°C', name: '2. 回溫點 (Turning Point)', phase: '脫水期', desc: '冷生豆吸收滾筒熱量，豆溫探針降至最低點後開始反彈回升，代表熱平衡點建立。' },
+      { id: 2, x: 295, y: 145, time: '4:45', temp: '150°C', name: '3. 轉黃點 (Yellowing)', phase: '脫水結束', desc: '生豆水分大幅蒸發，顏色由青綠轉為淡黃，聞起來像青草轉為烤吐司與稻草香。' },
+      { id: 3, x: 380, y: 108, time: '6:30', temp: '175°C', name: '4. 梅納反應與焦糖化', phase: '梅納反應期', desc: '胺基酸與還原糖劇烈反應生成數百種芳香化合物，蔗糖開始焦糖化並轉為淺褐色。' },
+      { id: 4, x: 465, y: 86, time: '8:10', temp: '195°C', name: '5. 一爆 (First Crack)', phase: '進入發展期', desc: '豆內水蒸氣與二氧化碳壓力衝破細胞壁，發出類似爆米花的清脆聲響，體積顯著膨脹。' },
+      { id: 5, x: 555, y: 63, time: '9:55', temp: '207°C', name: '6. 發展期 (Development)', phase: '決定焙度', desc: '一爆至下豆的黃金時間（DTR 發展時間比約 15–22%），精準控制酸度與焦糖甜感的平衡。' },
+      { id: 6, x: 645, y: 45, time: '11:40', temp: '222°C', name: '7. 二爆 (Second Crack)', phase: '深焙區間', desc: '細胞壁纖維碳化破裂，發出細碎密集的噼啪聲，油脂湧向豆表，風味轉向黑巧與炭烤。' },
+    ];

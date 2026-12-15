@@ -1,0 +1,65 @@
+    body {
+      background-color: #FAF7F2;
+      color: #2C1E1A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #EAE0D5;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #C67D43;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(44, 30, 26, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Hide scrollbar for horizontal pill nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth tab transition */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    /* Leaflet custom styling to match Coffee Lab theme */
+    .leaflet-container {
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      background: #E8EEF2;
+      z-index: 10;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      border: 1px solid #EAE0D5;
+      box-shadow: 0 8px 20px rgba(44, 30, 26, 0.14);
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-size: 12px;
+      color: #2C1E1A;
+    }
