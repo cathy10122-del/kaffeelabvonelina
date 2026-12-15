@@ -155,13 +155,48 @@
       refreshIcons();
     }
 
-    function startPauseTimer() {
+    // 計時以時鐘時間推算，不靠 setInterval 累加：手機鎖屏或切到別的 App 時，瀏覽器會放慢或暫停計時器
+    let timerStartedAt = 0; // 進行中：起算時間（毫秒）
+    let timerElapsedMs = 0; // 暫停時保留的累計時間（毫秒）
+
+    function setTimerPosition(ms) {
+      timerElapsedMs = ms;
+      timerStartedAt = Date.now() - ms;
+    }
+
+    function tickTimer() {
+      if (!state.running) return;
       const { steps, totalDuration } = computePourData();
+      const sec = Math.min(totalDuration, Math.floor((Date.now() - timerStartedAt) / 1000));
+      if (sec === state.elapsed) return;
+      state.elapsed = sec;
+      const idx = steps.findIndex((s) => sec >= s.start && sec < s.end);
+      if (idx !== -1 && idx !== state.lastStepIndex) {
+        state.lastStepIndex = idx;
+        playBeep(740, 0.16);
+      }
+      if (sec >= totalDuration) {
+        clearInterval(state.intervalId);
+        state.running = false;
+        playBeep(880, 0.25);
+      }
+      updateTimerUI();
+    }
+
+    // 回到畫面時立刻更新，不等下一次 tick
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tickTimer();
+    });
+
+    function startPauseTimer() {
+      const { totalDuration } = computePourData();
       if (state.elapsed >= totalDuration) {
         resetTimer();
       }
       if (state.running) {
+        tickTimer();
         clearInterval(state.intervalId);
+        timerElapsedMs = Date.now() - timerStartedAt;
         state.running = false;
         updateTimerUI();
       } else {
@@ -170,20 +205,8 @@
           state.lastStepIndex = 0;
           playBeep(660, 0.14);
         }
-        state.intervalId = setInterval(() => {
-          state.elapsed += 1;
-          const idx = steps.findIndex((s) => state.elapsed >= s.start && state.elapsed < s.end);
-          if (idx !== -1 && idx !== state.lastStepIndex) {
-            state.lastStepIndex = idx;
-            playBeep(740, 0.16);
-          }
-          if (state.elapsed >= totalDuration) {
-            clearInterval(state.intervalId);
-            state.running = false;
-            playBeep(880, 0.25);
-          }
-          updateTimerUI();
-        }, 1000);
+        setTimerPosition(timerElapsedMs);
+        state.intervalId = setInterval(tickTimer, 200);
         updateTimerUI();
       }
     }
@@ -193,14 +216,17 @@
       state.running = false;
       state.elapsed = 0;
       state.lastStepIndex = -1;
+      timerElapsedMs = 0;
       updateTimerUI();
     }
 
     function jumpNextStep() {
+      tickTimer();
       const { steps, totalDuration } = computePourData();
       const next = steps.find((s) => s.start > state.elapsed);
       if (next) {
         state.elapsed = next.start;
+        state.lastStepIndex = steps.indexOf(next);
         playBeep(740, 0.12);
       } else {
         state.elapsed = totalDuration;
@@ -208,6 +234,7 @@
         state.running = false;
         playBeep(880, 0.2);
       }
+      setTimerPosition(state.elapsed * 1000);
       updateTimerUI();
     }
 
