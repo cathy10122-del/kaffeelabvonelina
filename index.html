@@ -881,6 +881,19 @@
 
 </main>
 
+<!-- Import Backup Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-labelledby="im-title" class="bg-white w-full max-w-md rounded-2xl border border-warmborder shadow-2xl p-5 space-y-4 animate-fade">
+      <h3 id="im-title" class="font-bold text-lg text-espresso">匯入備份</h3>
+      <p id="im-summary" class="text-sm text-mocha leading-relaxed"></p>
+      <div class="space-y-2">
+        <button id="im-merge" type="button" class="w-full px-4 py-2.5 rounded-xl bg-caramel hover:bg-sienna text-white text-sm font-semibold transition">合併（建議）</button>
+        <button id="im-overwrite" type="button" class="w-full px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-warmborder text-sm font-semibold transition">覆蓋全部紀錄</button>
+        <button id="im-cancel" type="button" class="w-full px-4 py-2.5 rounded-xl bg-linen hover:bg-warmborder text-espresso text-sm font-semibold transition">取消</button>
+      </div>
+    </div>
+  </div>
+
 <!-- Drink Recipe & Bean Recommendation Modal -->
   <div id="drink-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
     <div id="drink-modal-card" class="bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-warmborder shadow-2xl animate-fade">

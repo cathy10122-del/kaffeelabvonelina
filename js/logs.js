@@ -26,6 +26,69 @@
       }
     }
 
+    /* ---------- 匯入備份：合併 / 覆蓋 / 取消 ---------- */
+    let pendingImport = null;
+    let overwriteArmed = false;
+
+    // 只保留看起來像沖煮紀錄的項目；缺 id 的補上，同一個 id 只留一筆
+    function normalizeImport(data) {
+      if (!Array.isArray(data)) throw new Error('Invalid format');
+      const byId = new Map();
+      data.forEach((x, i) => {
+        if (!x || typeof x !== 'object' || typeof x.bean !== 'string') return;
+        const id = String(x.id || `log-${Date.now()}-${i}`);
+        byId.set(id, { ...x, id, flavors: Array.isArray(x.flavors) ? x.flavors : [] });
+      });
+      if (!byId.size) throw new Error('No logs');
+      return [...byId.values()];
+    }
+
+    // 同一筆以備份版本為準，其餘保留；依日期新到舊排列
+    function mergeLogs(current, incoming) {
+      const byId = new Map(current.map((x) => [x.id, x]));
+      incoming.forEach((x) => byId.set(x.id, x));
+      return [...byId.values()].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    }
+
+    function openImportModal(entries) {
+      pendingImport = entries;
+      overwriteArmed = false;
+      const ids = new Set(state.logs.map((x) => x.id));
+      const same = entries.filter((x) => ids.has(x.id)).length;
+      document.getElementById('im-summary').textContent =
+        `備份檔有 ${entries.length} 筆：${entries.length - same} 筆是新的，${same} 筆和現有紀錄相同。目前共 ${state.logs.length} 筆。合併時，相同的紀錄會以備份版本為準。`;
+      document.getElementById('im-overwrite').textContent = '覆蓋全部紀錄';
+      const modal = document.getElementById('import-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('im-merge').focus();
+    }
+
+    function closeImportModal() {
+      pendingImport = null;
+      overwriteArmed = false;
+      const modal = document.getElementById('import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyImport(mode) {
+      if (!pendingImport) return;
+      if (mode === 'overwrite' && !overwriteArmed) {
+        overwriteArmed = true;
+        document.getElementById('im-overwrite').textContent =
+          `再按一次確認：目前 ${state.logs.length} 筆換成備份的 ${pendingImport.length} 筆`;
+        return;
+      }
+      const count = pendingImport.length;
+      state.logs = mode === 'merge' ? mergeLogs(state.logs, pendingImport) : pendingImport;
+      state.pendingDeleteId = null;
+      closeImportModal();
+      saveLogs();
+      renderLogs();
+      showToast(mode === 'merge' ? `合併完成，目前共 ${state.logs.length} 筆` : `已覆蓋為備份的 ${count} 筆`, 'upload');
+    }
+
     function toggleLogForm(forceOpen) {
       state.formOpen = typeof forceOpen === 'boolean' ? forceOpen : !state.formOpen;
       const form = document.getElementById('log-form');

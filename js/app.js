@@ -143,18 +143,20 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!Array.isArray(parsed)) throw new Error('Invalid format');
-            state.logs = parsed;
-            saveLogs();
-            renderLogs();
-            showToast(`成功匯入 ${parsed.length} 筆沖煮紀錄！`, 'upload');
+            openImportModal(normalizeImport(JSON.parse(ev.target.result)));
           } catch (err) {
             showToast('匯入失敗，請確認為正確的 JSON 備份檔', 'alert-triangle');
           }
           e.target.value = '';
         };
         reader.readAsText(file);
+      });
+
+      document.getElementById('im-merge').addEventListener('click', () => applyImport('merge'));
+      document.getElementById('im-overwrite').addEventListener('click', () => applyImport('overwrite'));
+      document.getElementById('im-cancel').addEventListener('click', closeImportModal);
+      document.getElementById('import-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'import-modal') closeImportModal();
       });
 
       // Beans sub-tabs & Reset Map View
@@ -211,6 +213,7 @@
         if (e.key === 'Escape') {
           closeDrinkModal();
           closeSearchModal();
+          closeImportModal();
         }
       });
     }
