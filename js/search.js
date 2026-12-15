@@ -121,7 +121,7 @@
     function renderSearchResults(query) {
       const q = (query || '').trim().toLowerCase();
       const box = document.getElementById('global-search-results');
-      const quickHints = ['藝伎', '台灣', '濕刨法', 'C40', 'Dirty', '西西里', '茉莉花香', '愛樂壓'];
+      const quickHints = ['藝伎', '台灣', '濕刨法', 'C40', 'Dirty', '檸檬氣泡', '茉莉花香', '愛樂壓'];
 
       if (!q) {
         box.innerHTML = `

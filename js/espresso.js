@@ -265,7 +265,7 @@
       if (!d) return;
       document.getElementById('dm-title').textContent = d.name;
       document.getElementById('dm-en').textContent = d.en;
-      document.getElementById('dm-ratio').textContent = `黃金比例：${d.ratio}`;
+      document.getElementById('dm-ratio').textContent = `常見比例：${d.ratio}`;
 
       document.getElementById('dm-body').innerHTML = `
         <div class="flex items-center gap-4 bg-oat p-4 rounded-2xl border border-warmborder">
@@ -309,7 +309,8 @@
 
         <div class="rounded-xl bg-amber-50/80 p-3.5 border border-amber-200 text-xs text-amber-950 leading-relaxed flex items-start gap-2">
           <i data-lucide="lightbulb" class="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5"></i><span><strong>咖啡師小秘訣：</strong>${d.tip}</span>
-        </div>`;
+        </div>
+        <p class="text-[11px] text-mocha/80 leading-relaxed">比例、杯量與步驟是常見做法，各咖啡店的定義不一，請當成參考值；推薦焙度與產區是經驗建議。詳見頁尾「資料來源與使用說明」。</p>`;
 
       refreshIcons();
       const modal = document.getElementById('drink-modal');
