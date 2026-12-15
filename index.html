@@ -894,6 +894,56 @@
     </div>
   </div>
 
+<!-- Sources & Usage Modal -->
+  <div id="sources-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-labelledby="sm-title" class="bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-warmborder shadow-2xl animate-fade">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm px-5 py-4 border-b border-warmborder flex items-center justify-between gap-3">
+        <h3 id="sm-title" class="font-bold text-lg text-espresso">資料來源與使用說明</h3>
+        <button id="sm-close" type="button" class="w-8 h-8 rounded-xl bg-linen hover:bg-warmborder text-espresso font-bold flex items-center justify-center flex-shrink-0 transition" aria-label="關閉視窗">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 text-sm text-mocha leading-relaxed">
+        <section class="space-y-1.5">
+          <h4 class="font-bold text-espresso">這個網站是什麼</h4>
+          <p>這是給咖啡初學者的整理與學習工具，內容整理自公開的咖啡資料，不是專業標準，也不是醫療或飲食建議。</p>
+        </section>
+        <section class="space-y-1.5">
+          <h4 class="font-bold text-espresso">請把數字當成「參考值」</h4>
+          <p>研磨刻度、烘焙溫度、水溫、產區海拔、咖啡因含量等數字，會因器材、豆子與環境而不同。風味長條圖（酸、甜、厚實、乾淨）是相對的示意分數，不是實驗室數據。實際操作請以你自己的器材和口味微調。</p>
+        </section>
+        <section class="space-y-1.5">
+          <h4 class="font-bold text-espresso">範例日誌是示意資料</h4>
+          <p>預設出現的範例沖煮紀錄是示範用的虛構資料，不是真實紀錄。你自己新增的日誌只存在這台裝置的瀏覽器裡，建議定期匯出 JSON 備份。</p>
+        </section>
+        <section class="space-y-2">
+          <h4 class="font-bold text-espresso">已核對出處的內容</h4>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><span class="font-semibold text-espresso">粕谷哲 4:6 法：</span>依粕谷哲（Tetsu Kasuya）公開的做法，前 40% 分兩次調酸甜，後 60% 分三次調濃度，水粉比 1:15。</li>
+            <li><span class="font-semibold text-espresso">James Hoffmann V60：</span>依 Hario 官方頁面刊載的 <a class="underline text-sienna hover:text-espresso" href="https://www.hario-usa.com/blogs/recipes-and-more-from-friends/james-hoffmann-uitimate-v60-technique" target="_blank" rel="noopener noreferrer">Ultimate V60 Technique</a>（30g 咖啡、500g 水，60g 悶蒸，約 3:30 完成）。</li>
+          </ul>
+        </section>
+        <section class="space-y-2">
+          <h4 class="font-bold text-espresso">還在逐項核對中</h4>
+          <p>磨豆機刻度、烘焙溫度、產區與品種資料、咖啡因百分比、飲品配方等，尚未逐項查證出處，核對完成前請視為參考。品種資料的對照來源之一是 <a class="underline text-sienna hover:text-espresso" href="https://varieties.worldcoffeeresearch.org/" target="_blank" rel="noopener noreferrer">World Coffee Research 品種目錄</a>（採 CC 授權，使用時須標示來源）。查證完成的項目會陸續補上出處。</p>
+        </section>
+        <section class="space-y-2">
+          <h4 class="font-bold text-espresso">地圖圖資</h4>
+          <p>產區地圖使用 Esri 的圖磚服務，圖資提供者名稱依 Esri 服務標示，會顯示在地圖右下角，並可能隨 Esri 更新而變動。</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>地形地貌圖：Esri、HERE、Garmin、Intermap、increment P Corp.、GEBCO、USGS、FAO、NPS、NRCAN、GeoBase、IGN、Kadaster NL、Ordnance Survey、Esri Japan、METI、Esri China (Hong Kong)、OpenStreetMap contributors 與 GIS User Community</li>
+            <li>標準街道圖：Esri、HERE、Garmin、USGS、Intermap、INCREMENT P、NRCan、Esri Japan、METI、Esri China (Hong Kong)、Esri Korea、Esri (Thailand)、NGCC、OpenStreetMap contributors 與 GIS User Community</li>
+            <li>衛星實景圖：Esri、Vantor、Earthstar Geographics 與 GIS User Community</li>
+          </ul>
+        </section>
+        <section class="space-y-1.5">
+          <h4 class="font-bold text-espresso">其他</h4>
+          <p>圖示：Lucide Icons。地圖函式庫：Leaflet。字型：Inter、Noto Sans TC（Google Fonts）。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
 <!-- Drink Recipe & Bean Recommendation Modal -->
   <div id="drink-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
     <div id="drink-modal-card" class="bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-warmborder shadow-2xl animate-fade">
@@ -915,7 +965,8 @@
 
   <!-- Footer -->
 <footer class="border-t border-warmborder bg-linen/70 py-5 text-center text-xs text-mocha px-4">
-  Kaffee Lab｜咖啡因研究所 v4.0 · Lucide Icons · Esri 免費地圖圖資 · 個人日誌儲存於本機瀏覽器 (支援 JSON 匯出備份)
+  Kaffee Lab｜咖啡因研究所 v4.0 · 個人日誌儲存於本機瀏覽器 (支援 JSON 匯出備份) ·
+  <button id="btn-sources" type="button" class="underline text-sienna hover:text-espresso font-semibold">資料來源與使用說明</button>
 </footer>
 
   <script src="js/data/pourover.js"></script>
@@ -935,6 +986,7 @@
   <script src="js/roasting.js"></script>
   <script src="js/espresso.js"></script>
   <script src="js/cupping.js"></script>
+  <script src="js/sources.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

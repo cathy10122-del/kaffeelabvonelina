@@ -159,6 +159,12 @@
         if (e.target.id === 'import-modal') closeImportModal();
       });
 
+      document.getElementById('btn-sources').addEventListener('click', openSourcesModal);
+      document.getElementById('sm-close').addEventListener('click', closeSourcesModal);
+      document.getElementById('sources-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'sources-modal') closeSourcesModal();
+      });
+
       // Beans sub-tabs & Reset Map View
       document.querySelectorAll('.beans-sub-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -214,6 +220,7 @@
           closeDrinkModal();
           closeSearchModal();
           closeImportModal();
+          closeSourcesModal();
         }
       });
     }

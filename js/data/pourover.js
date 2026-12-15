@@ -29,23 +29,21 @@
         id: 'hoffmann',
         name: 'James Hoffmann V60',
         tag: '高甜度均勻',
-        desc: '五段式脈衝注水搭配輕晃濾杯，追求極致均勻萃取。',
+        desc: '悶蒸後分兩次注水到 60%、100%，再攪拌與旋搖，約 3 分半完成。',
         defaultRatio: 16.5,
-        defaultTemp: 94,
+        defaultTemp: 96,
         grind: '中細研磨',
         isIced: false,
         buildSteps: (water) => {
-          const s1 = Math.round(water * 0.2);
-          const s2 = Math.round(water * 0.2);
-          const s3 = Math.round(water * 0.2);
-          const s4 = Math.round(water * 0.2);
-          const s5 = water - s1 - s2 - s3 - s4;
+          // 悶蒸 = 粉量的 2 倍水（約總水量 12%），第二段累計到 60%，第三段累計到 100%
+          const s1 = Math.round(water * 0.12);
+          const s2 = Math.round(water * 0.6) - s1;
+          const s3 = water - s1 - s2;
           return [
-            { name: '悶蒸與輕晃', start: 0, end: 45, add: s1, tip: '注入 20% 熱水後輕輕搖晃濾杯，確保無乾粉結塊。' },
-            { name: '第二段注水', start: 45, end: 70, add: s2, tip: '維持高溫，於 15 秒內穩定繞圈注水。' },
-            { name: '第三段注水', start: 70, end: 95, add: s3, tip: '保持水位高度一致，溫和擾動粉層。' },
-            { name: '第四段注水', start: 95, end: 120, add: s4, tip: '小水流穩定繞圈，避免沖刷濾紙邊緣。' },
-            { name: '第五段與最終晃動', start: 120, end: 180, add: s5, tip: '注完後輕晃濾杯讓粉床平整，待滴濾完成。' },
+            { name: '悶蒸與旋搖', start: 0, end: 45, add: s1, tip: '倒入粉量約 2 倍的熱水，立刻拿起濾杯輕輕旋搖，讓所有粉均勻浸濕，悶蒸最多 45 秒。' },
+            { name: '第二段：注水到 60%', start: 45, end: 75, add: s2, tip: '約 30 秒內注到總水量的 60%。這段最關鍵，保持濾杯內水位偏滿以維持溫度，可以沖到濾紙邊緣。' },
+            { name: '第三段：注水到 100%', start: 75, end: 105, add: s3, tip: '再用約 30 秒注完剩下的水，水流比上一段更慢、更輕柔。' },
+            { name: '攪拌、旋搖與滴濾', start: 105, end: 210, add: 0, tip: '用湯匙順時針、逆時針各攪一圈，等水位下降一些後輕輕旋搖，讓粉床平整，目標約 3:30 滴完。' },
           ];
         },
       },
