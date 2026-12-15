@@ -105,6 +105,12 @@
         }
       });
 
+      // 第一次從搜尋跳過來時地圖還沒建立，先建好並更新尺寸再移動
+      if (shouldFly && state.activeTab === 'beans' && state.beansSub === 'origins') {
+        initCoffeeMap();
+        if (coffeeMap) coffeeMap.invalidateSize();
+      }
+
       if (coffeeMap && shouldFly) {
         coffeeMap.flyTo([sel.lat, sel.lng], 5, { duration: 0.85 });
         if (mapMarkers[sel.id]) {
