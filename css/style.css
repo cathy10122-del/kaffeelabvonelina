@@ -91,3 +91,7 @@
 .fold-head:hover .fold-chip { background-color: #EAD7C0; }
 .fold-chev, .group-chev { transition: transform 0.2s ease; }
 [data-fold].fold-open .fold-chev { transform: rotate(180deg); }
+
+/* 知識庫第二排：目前所在分頁（不依賴 Tailwind 即時產生的 ring 樣式） */
+.kb-sub-active { background-color: #F3ECE2; color: #2C1E1A; box-shadow: inset 0 0 0 1.5px #C67D43; }
+.tab-btn:focus:not(:focus-visible), .group-btn:focus:not(:focus-visible) { outline: none; }

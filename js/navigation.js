@@ -15,7 +15,7 @@
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabId;
         const sub = !!btn.closest('#kb-tabs');
-        const on = sub ? 'bg-linen text-espresso ring-1 ring-caramel' : 'bg-espresso text-oat shadow-sm';
+        const on = sub ? 'kb-sub-active' : 'bg-espresso text-oat shadow-sm';
         btn.className = `tab-btn ${TAB_BTN_BASE} ${
           active ? on : 'bg-transparent text-mocha hover:bg-linen hover:text-espresso'
         }`;

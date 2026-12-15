@@ -1,10 +1,10 @@
     /* =========================================================================
-       TAB 6: ESPRESSO (CALCULATOR, DIAGNOSIS, 18 DRINKS + DETAIL MODAL)
+       TAB 6: ESPRESSO (CALCULATOR, DIAGNOSIS, 19 DRINKS + DETAIL MODAL)
     ========================================================================= */
     function getDrinkCupType(drinkId) {
       if (['espresso', 'ristretto', 'lungo', 'romano', 'macchiato'].includes(drinkId)) return 'demitasse';
       if (['piccolo', 'cortado', 'dirty', 'bombon'].includes(drinkId)) return 'glass';
-      if (drinkId === 'sicilian') return 'iced';
+      if (['sicilian', 'lemon-sparkling'].includes(drinkId)) return 'iced';
       if (drinkId === 'affogato') return 'dessert';
       return 'mug';
     }
@@ -237,7 +237,7 @@
         });
       });
 
-      // 18 Drinks Gallery
+      // Drinks Gallery
       const shownDrinks = state.drinkCat === 'all' ? DRINKS : DRINKS.filter((d) => d.cat === state.drinkCat);
       document.getElementById('drinks-grid').innerHTML = shownDrinks.map((d) => `
         <button type="button" data-drink-id="${d.id}" class="drink-card text-left bg-oat/70 hover:bg-linen rounded-2xl p-4 border border-warmborder hover:border-caramel transition-all flex flex-col justify-between space-y-2.5 group">

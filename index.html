@@ -77,13 +77,11 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button id="btn-open-search" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-linen text-espresso text-xs font-semibold border border-warmborder shadow-sm transition inline-flex items-center gap-1.5">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-caramel"></i>
-            <span>搜尋知識</span>
-            <span class="hidden md:inline text-[10px] text-mocha bg-oat px-1.5 py-0.5 rounded border border-warmborder/70">⌘K</span>
+          <button id="btn-open-search" type="button" aria-label="搜尋知識" title="搜尋知識（Ctrl／⌘ + K）" class="w-9 h-9 rounded-xl bg-white hover:bg-linen text-espresso border border-warmborder shadow-sm transition inline-flex items-center justify-center">
+            <i data-lucide="search" class="w-4 h-4 text-caramel"></i>
           </button>
           <span class="hidden sm:inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full bg-linen text-sienna border border-warmborder">
-            v4.0 Phase 1
+            v5.0
           </span>
         </div>
       </div>
@@ -565,7 +563,8 @@
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div class="lg:col-span-5 flex justify-center">
-              <svg viewBox="0 0 240 200" class="w-full max-w-[260px] h-auto select-none" aria-label="咖啡櫻桃剖面圖">
+              <svg viewBox="0 0 240 228" class="w-full max-w-[260px] h-auto select-none" aria-label="咖啡櫻桃剖面圖">
+                <g transform="translate(0 28)">
                 <!-- Outer Skin (Exocarp) -->
                 <ellipse cx="120" cy="102" rx="92" ry="78" fill="#B91C1C" stroke="#2C1E1A" stroke-width="2" />
                 <!-- Pulp (Mesocarp) -->
@@ -580,11 +579,12 @@
                 <ellipse cx="142" cy="102" rx="18" ry="30" transform="rotate(10 142 102)" fill="#7C9A6E" stroke="#2C1E1A" stroke-width="1.6" />
                 <path d="M 142 74 Q 138 102 143 130" fill="none" stroke="#2C1E1A" stroke-width="1.4" />
                 <!-- Callout Labels -->
-                <text x="120" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">1. 果皮（紅/黃色）</text>
-                <text x="120" y="34" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C2410C">2. 果肉 → 3. 果膠（甜感來源）</text>
                 <text x="98" y="105" text-anchor="middle" font-size="9" font-weight="700" fill="#1F2937">生豆</text>
                 <text x="142" y="105" text-anchor="middle" font-size="9" font-weight="700" fill="#1F2937">生豆</text>
-                <text x="120" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6E5A4F">羊皮層與銀皮保護生豆 · 烘焙後脫落</text>
+                </g>
+                <text x="120" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">1. 果皮（紅/黃色）</text>
+                <text x="120" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C2410C">2. 果肉 → 3. 果膠（甜感來源）</text>
+                <text x="120" y="221" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6E5A4F">羊皮層與銀皮保護生豆 · 烘焙後脫落</text>
               </svg>
             </div>
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -858,7 +858,7 @@
       <div class="bg-white rounded-2xl p-5 sm:p-6 border border-warmborder shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-lg text-espresso">咖啡師必學：18 款經典與特調義式飲品圖鑑</h2>
+            <h2 class="font-bold text-lg text-espresso">咖啡師必學：19 款經典與特調義式飲品圖鑑</h2>
             <p class="text-xs text-mocha">依分類篩選，點擊任一飲品卡片即可查看「咖啡師實戰作法」與「建議選豆類別」</p>
           </div>
           <div id="drink-cat-filters" class="flex flex-wrap gap-1.5"></div>
@@ -954,6 +954,7 @@
             <li><span class="font-semibold text-espresso">義式飲品的定義與常見比例：</span>濃縮、短萃、長萃的粉液比參考 <a class="underline text-sienna hover:text-espresso" href="https://home.lamarzoccousa.com/brew-ratios-around-world/" target="_blank" rel="noopener noreferrer">La Marzocco 的 Brew Ratios Around the World</a> 與 <a class="underline text-sienna hover:text-espresso" href="https://www.seattlecoffeegear.com/blogs/learning-center/espresso-brew-ratios-explained" target="_blank" rel="noopener noreferrer">Seattle Coffee Gear</a>；各奶咖、特調的定義與起源對照維基百科、Perfect Daily Grind、Barista Magazine 等公開資料。<strong>杯量、克數與沖煮步驟屬於常見做法，各咖啡店的定義不一，請當成參考值；「推薦焙度與產區」是經驗建議，不是查證過的事實。</strong></li>
             <li><span class="font-semibold text-espresso">磨豆機刻度與研磨粒徑：</span>Comandante 依 <a class="underline text-sienna hover:text-espresso" href="https://comandantegrinder.com/pages/faq" target="_blank" rel="noopener noreferrer">官方 FAQ</a> 的各沖煮方式格數；1Zpresso、泰摩、Fellow Ode Gen 2、Niche Zero 對照各品牌官方設定指南與評測整理；粒徑區間參考 <a class="underline text-sienna hover:text-espresso" href="https://honestcoffeeguide.com/coffee-grind-size-chart/" target="_blank" rel="noopener noreferrer">Honest Coffee Guide 的研磨粒徑表</a>。<strong>所有刻度都只是起始範圍，要依豆子、烘焙度與口味微調；泰摩 C3 的愛樂壓、平底數字是依前後設定推估，小飛馬 600N 查不到官方刻度，屬於經驗值。</strong></li>
             <li><span class="font-semibold text-espresso">產區的海拔、品種與特色：</span>對照 <a class="underline text-sienna hover:text-espresso" href="https://www.sucafina.com/na/origins/kenya" target="_blank" rel="noopener noreferrer">Sucafina 產區頁</a>、<a class="underline text-sienna hover:text-espresso" href="https://www.cafeimports.com/north-america/kenya" target="_blank" rel="noopener noreferrer">Cafe Imports 產區頁</a>、Coffee Review 的產區介紹、Starbucks Coffee Academy 的產區圖與各莊園的公開資料。海拔會因產區與莊園而異，頁面上的數字是常見範圍；各產區的風味描述屬於一般品飲描述，因人而異。</li>
+            <li><span class="font-semibold text-espresso">西西里咖啡與檸檬氣泡咖啡：</span>比例（濃縮約 40ml、檸檬汁 10–15ml、糖 1–2 茶匙）參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://www.nespresso.com/tw/zh/articles/sicilian-coffee">Nespresso 台灣的西西里咖啡文章</a>；氣泡版作法與「名稱與西西里島無明確淵源、由來有數種說法」參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://1zpresso.coffee/sicilian-coffee/">1Zpresso 的說明</a>；豆子與焙度的搭配屬經驗建議。</li>
             <li><span class="font-semibold text-espresso">冷萃：</span>粉水比約 1:8（濃縮液）到 1:12（可直接喝）；室溫約 12–18 小時，冷藏約 18–24 小時，多個沖煮教學來源一致。</li>
             <li><span class="font-semibold text-espresso">產區說明裡的紀錄與特色：</span>台灣參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://allianceforcoffeeexcellence.org/taiwan-2025/">2025 台灣卓越盃成績</a>；巴拿馬參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://sprudge.com/a-panama-gesha-broke-price-records-again-390362.html">Sprudge 的 2025 Best of Panama 報導</a>；瓜地馬拉火山產區參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://perfectdailygrind.com/2016/02/barista-guide-8-different-coffee-regions-of-guatemala/">Perfect Daily Grind</a>；巴西參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://www.coffeereview.com/coffees-of-brazil/">Coffee Review</a>。</li>
             <li><span class="font-semibold text-espresso">濾杯與沖煮方式的結構與做法：</span>V60 對照 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://global.hario.com/sp_v60series.html">Hario 官方說明</a>；Kono 參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://kurasu.kyoto/blogs/kurasu-journal/kono-meimon-dripper-in-seven-colours">Kurasu</a>；Origami 參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://perfectdailygrind.com/2024/01/how-to-brew-coffee-with-origami-pour-over/">Perfect Daily Grind</a>；Clever 參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://www.tomsguide.com/home/home-appliances/clever-dripper-review">Tom's Guide</a>；Hario Switch 參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://honestcoffeeguide.com/brew-recipes/tetsu-kasuya-hybrid-method/">粕谷哲混合法</a>；愛樂壓參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://counterculturecoffee.com/learn/brewing-guides/aeropress">Counter Culture</a>；摩卡壺參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://www.sweetmarias.com/media/sebwite/productdownloads/m/o/moka_pot_tip_sheet.pdf">Sweet Maria's</a>；法壓壺參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://ozonecoffee.co.uk/pages/cafetiere-brew-guide">Ozone</a>；虹吸壺參考 <a class="underline text-sienna hover:text-espresso" target="_blank" rel="noopener noreferrer" href="https://www.coffeegeek.com/guides/siphoncoffee/">CoffeeGeek</a>。各來源的比例略有差異，網站列的是常見範圍。</li>
@@ -1020,7 +1021,7 @@
 
   <!-- Footer -->
 <footer class="border-t border-warmborder bg-linen/70 py-5 text-center text-xs text-mocha px-4">
-  Kaffee Lab｜咖啡因研究所 v4.0 · 個人日誌儲存於本機瀏覽器 (支援 JSON 匯出備份) ·
+  Kaffee Lab｜咖啡因研究所 v5.0 · 個人日誌儲存於本機瀏覽器 (支援 JSON 匯出備份) ·
   <button id="btn-glossary" type="button" class="underline text-sienna hover:text-espresso font-semibold">名詞辭典</button> ·
   <button id="btn-sources" type="button" class="underline text-sienna hover:text-espresso font-semibold">資料來源與使用說明</button>
 </footer>

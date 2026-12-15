@@ -1,4 +1,4 @@
-    // 6. Espresso Data (Troubleshooter + 18 Drinks)
+    // 6. Espresso Data (Troubleshooter + 19 Drinks)
     const TROUBLESHOOT_DATA = [
       {
         id: 'fast',
@@ -43,10 +43,10 @@
     ];
 
     const DRINK_CATEGORIES = [
-      { id: 'all', label: '全部 (18)' },
+      { id: 'all', label: '全部 (19)' },
       { id: 'black', label: '黑咖啡系 (6)' },
       { id: 'milk', label: '經典奶咖 (7)' },
-      { id: 'specialty', label: '特調與甜點 (5)' },
+      { id: 'specialty', label: '特調與甜點 (6)' },
     ];
 
     const DRINKS = [
@@ -261,7 +261,7 @@
         bean: { roast: '中深焙 / 深焙', origin: '蘇門答臘曼特寧、深焙義式配方', reason: '高乳脂會大幅柔化苦味，必須搭配厚重深焙豆才能撐起咖啡的存在感。' },
         tip: '乳脂含量高容易膩口，杯量建議不要太大。Breve 是偏美式的叫法，各店對它的定義不太一致。',
       },
-      // SPECIALTY (5)
+      // SPECIALTY (6)
       {
         id: 'dirty',
         name: '髒髒咖啡',
@@ -296,6 +296,22 @@
       },
       {
         id: 'sicilian',
+        name: '西西里咖啡',
+        en: 'Sicilian Coffee（台灣流行叫法）',
+        cat: 'specialty',
+        ratio: '濃縮 40ml + 檸檬汁 10–15ml + 糖 1–2 茶匙 + 冰塊',
+        sizeTemp: '300ml 高杯 · 冰涼',
+        layers: [{ h: 20, bg: '#3E2417', label: '濃縮' }, { h: 46, bg: '#DBEAFE', label: '冰塊' }, { h: 22, bg: '#FDE047', label: '檸檬汁+糖' }],
+        steps: [
+          '在高杯中加入 10–15ml 檸檬汁與 1–2 茶匙糖（可換成蜂蜜、果糖或糖漿），攪拌均勻。',
+          '放滿冰塊。',
+          '萃取約 40ml 濃縮，緩緩倒在冰塊上，輕輕拌一下即可。想喝氣泡版，可在放冰塊後先加約 100ml 無糖氣泡水（見「檸檬氣泡咖啡」）。',
+        ],
+        bean: { roast: '淺中焙 / 中焙', origin: '衣索比亞、肯亞等帶柑橘或花果調的豆子', reason: '深焙加檸檬容易苦酸互相打架；選淺中焙、本身帶明亮果酸的豆子，和檸檬的酸比較能互相呼應。（經驗建議）' },
+        tip: '檸檬汁加太多會變得過酸，10–15ml 是常見的起點，再依口味微調。補充：「西西里」只是台灣流行的叫法，和義大利西西里島沒有明確淵源；由來有幾種說法（例如源自美國或法國，後來才被冠上這個名字），沒有定論。',
+      },
+      {
+        id: 'lemon-sparkling',
         name: '檸檬氣泡咖啡',
         en: 'Espresso Tonic（檸檬變化版）',
         cat: 'specialty',
@@ -308,7 +324,7 @@
           '最後將剛萃好的雙份濃縮（可先稍微冰鎮）緩緩淋在冰塊上形成漸層，放上檸檬片裝飾。Espresso Tonic 約 2007 年起源於瑞典 Koppi Roasters。',
         ],
         bean: { roast: '淺焙 / 淺中焙', origin: '衣索比亞耶加雪菲、肯亞、哥斯大黎加', reason: '淺焙豆本身帶有花香與明亮柑橘酸，與檸檬香氣疊加後清爽度加倍，完全不苦澀！' },
-        tip: '如果使用氣泡水或通寧水，濃縮務必「極慢速」淋在冰塊上，否則氣泡會瞬間暴衝溢出杯外。',
+        tip: '如果使用氣泡水或通寧水，濃縮務必「極慢速」淋在冰塊上，否則氣泡會瞬間暴衝溢出杯外。補充：台灣咖啡店也常把加了氣泡水的檸檬咖啡叫做「氣泡版西西里」，作法重點見「西西里咖啡」。',
       },
       {
         id: 'affogato',
