@@ -1,0 +1,58 @@
+    /* =========================================================================
+       GLOSSARY (名詞辭典) — 白話說明，給初學者；數字僅供參考
+       match：內文中出現這些字時，會加上點狀底線，點一下就能看說明
+    ========================================================================= */
+    const GLOSSARY = [
+      { id: 'bloom', term: '悶蒸', en: 'Bloom', cat: '手沖', match: ['悶蒸', 'Bloom'],
+        desc: '先倒少量熱水把粉浸濕，讓剛烘好的豆釋放二氧化碳（氣體會擋住水），後面的萃取才會均勻。手沖頁的配方通常悶蒸約 30–45 秒。' },
+      { id: 'ratio', term: '粉水比', en: 'Ratio', cat: '手沖', match: ['粉水比'],
+        desc: '1 克咖啡配幾克水。1:15 就是 15g 粉配 225g 水；數字越小越濃，越大越清淡。' },
+      { id: 'extraction', term: '萃取率', en: 'Extraction Yield', cat: '手沖', match: ['萃取率'],
+        desc: '咖啡粉裡有多少比例的成分被水溶出來。溶得太少會偏酸、偏薄、不夠甜（萃取不足）；溶得太多會偏苦、偏澀（過萃）。' },
+      { id: 'tds', term: 'TDS', en: 'Total Dissolved Solids', cat: '手沖', match: ['TDS'],
+        desc: '總溶解固體：水或咖啡液裡溶了多少東西。講水質時，是水裡礦物質的多寡；講咖啡時，簡單說就是咖啡液的「濃度」。' },
+      { id: 'bypass', term: '旁路', en: 'Bypass', cat: '手沖', match: ['旁路', 'Bypass', '旁流'],
+        desc: '水沒有穿過咖啡粉層，而是從濾紙旁邊或粉層外圍直接流下去，會讓咖啡變淡。所以手沖時盡量不要把水沖到濾紙邊緣。' },
+      { id: 'aging', term: '養豆', en: 'Resting', cat: '手沖', match: ['養豆'],
+        desc: '剛烘好的豆還在釋放氣體，放幾天再沖，味道通常比較穩定、也比較好萃取。實際要放幾天，會依豆子和烘焙度而不同。' },
+
+      { id: 'crack', term: '一爆／二爆', en: 'First / Second Crack', cat: '烘焙', match: ['一爆', '二爆'],
+        desc: '烘豆時豆子發出的兩次爆裂聲，是判斷烘到哪裡的標記。一爆結束前後常見於淺～中焙，二爆之後多半是深焙。' },
+      { id: 'ror', term: 'RoR', en: 'Rate of Rise', cat: '烘焙', match: ['RoR'],
+        desc: '升溫率：豆溫每分鐘上升幾度。看烘焙曲線的升溫節奏，一般希望它平順下降，不要忽高忽低。' },
+      { id: 'dtr', term: 'DTR', en: 'Development Time Ratio', cat: '烘焙', match: ['DTR'],
+        desc: '發展時間比：一爆開始之後花的時間，占整個烘焙時間的比例。常被引用的建議約 20–25%（出處見「資料來源與使用說明」）。' },
+      { id: 'maillard', term: '梅納反應', en: 'Maillard Reaction', cat: '烘焙', match: ['梅納反應', '梅納'],
+        desc: '糖和胺基酸加熱後變褐、產生烘烤香氣的反應，麵包皮和烤肉的香味也是它。' },
+      { id: 'tipscorch', term: '豆尖焦黑／豆表灼傷', en: 'Tipping / Scorching', cat: '烘焙', match: ['Tipping', 'Scorching'],
+        desc: '烘壞的兩種痕跡：Tipping 是豆子尖端被燒黑，Scorching 是豆子表面被燙出焦痕，常和火力太大有關。' },
+
+      { id: 'crema', term: 'Crema', en: 'Crema', cat: '義式', match: ['Crema'],
+        desc: '濃縮咖啡表面那層金黃色的油脂泡沫。' },
+      { id: 'channeling', term: '通道效應', en: 'Channeling', cat: '義式', match: ['通道效應', 'Channeling'],
+        desc: '水從粉餅的縫隙衝過去，有的地方被萃過頭、有的地方沒萃到，味道會又酸又苦。' },
+      { id: 'wdt', term: 'WDT', en: 'Weiss Distribution Technique', cat: '義式', match: ['WDT'],
+        desc: '用細針把結塊的咖啡粉撥鬆、攪勻，減少通道效應。' },
+      { id: 'dose', term: '粉量／出液量', en: 'Dose / Yield', cat: '義式', match: ['Dose', 'Yield'],
+        desc: 'Dose 是放進把手的咖啡粉重量，Yield 是萃取出來的咖啡液重量。義式常用這兩個數字描述一杯，例如 18g 粉出 36g 液。' },
+      { id: 'dialin', term: '調參', en: 'Dialing-In', cat: '義式', match: ['Dialing-In', 'Dial-in'],
+        desc: '反覆微調研磨度（和粉量等），直到萃取時間和味道都對了。每次換豆子都可能要重新調。' },
+
+      { id: 'soe', term: '單一產區', en: 'SOE (Single Origin Espresso)', cat: '生豆與品飲', match: ['SOE'],
+        desc: '豆子全部來自同一個產區，不是混合的配方豆。在這個網站裡，SOE 指用單一產區的豆子做義式濃縮。' },
+      { id: 'process', term: '處理法', en: 'Washed / Natural / Honey', cat: '生豆與品飲', match: ['水洗', '日曬', '蜜處理'],
+        desc: '從咖啡果實取出咖啡豆的方式：水洗通常比較乾淨明亮，日曬帶較多果香和甜感，蜜處理介於兩者之間。' },
+      { id: 'anaerobic', term: '厭氧發酵', en: 'Anaerobic', cat: '生豆與品飲', match: ['厭氧'],
+        desc: '把咖啡果放進密閉、缺氧的環境發酵，風味常更濃郁，帶有酒香或熱帶水果的味道。' },
+      { id: 'heirloom', term: '原生種', en: 'Heirloom', cat: '生豆與品飲', match: ['Heirloom'],
+        desc: '衣索比亞眾多原生品種的統稱，不是單一品種；很多品種甚至還沒有正式名字。' },
+      { id: 'sca', term: 'SCA', en: 'Specialty Coffee Association', cat: '生豆與品飲', match: ['SCA'],
+        desc: '精品咖啡協會，制定許多精品咖啡的標準，例如杯測方法和沖煮建議。' },
+      { id: 'cupping', term: '杯測', en: 'Cupping', cat: '生豆與品飲', match: ['杯測', 'Cupping'],
+        desc: '專業品飲的標準流程：用同樣的粉量和水量沖泡，聞香、啜吸、打分數，用來公平地比較不同的豆子。' },
+      { id: 'body', term: '口感厚度', en: 'Body', cat: '生豆與品飲', match: ['Body'],
+        desc: '咖啡喝起來是水感輕盈，還是厚實滑順，像比較脫脂牛奶和全脂牛奶的差別。' },
+      { id: 'acidity', term: '酸質', en: 'Acidity', cat: '生豆與品飲', match: ['酸質', 'Acidity'],
+        desc: '咖啡裡明亮、清爽的酸味，好的酸質像水果的酸（檸檬、蘋果），不是咖啡放壞或萃取不足的那種酸。' },
+    ];
+    const GLOSSARY_CATS = ['手沖', '烘焙', '義式', '生豆與品飲'];

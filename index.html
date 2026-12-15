@@ -120,6 +120,9 @@
 
     <!-- ==================== TAB 1: 手沖引導 ==================== -->
     <section id="tab-pourover" class="tab-panel animate-fade space-y-6">
+      <!-- Novice Guide -->
+      <div id="novice-card"></div>
+
       <!-- Recipe Presets -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-warmborder shadow-sm">
         <div class="flex items-center justify-between mb-3">
@@ -215,15 +218,15 @@
                         class="transition-all duration-150" />
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-                <div id="timer-phase" class="text-xs font-bold uppercase tracking-wider text-sienna mb-1">悶蒸 Bloom</div>
+                <div id="timer-phase" data-no-gloss class="text-xs font-bold uppercase tracking-wider text-sienna mb-1">悶蒸 Bloom</div>
                 <div id="timer-clock" class="text-4xl sm:text-5xl font-bold tracking-tight text-espresso tabular-nums">00:00</div>
-                <div id="timer-target" class="mt-2 text-xs sm:text-sm font-semibold text-espresso bg-linen px-3 py-0.5 rounded-full border border-warmborder">
+                <div id="timer-target" data-no-gloss class="mt-2 text-xs sm:text-sm font-semibold text-espresso bg-linen px-3 py-0.5 rounded-full border border-warmborder">
                   目標注水至 45g
                 </div>
               </div>
             </div>
 
-            <p id="timer-instruction" class="text-sm text-mocha text-center max-w-md min-h-[2.5rem] flex items-center justify-center px-2">
+            <p id="timer-instruction" data-no-gloss class="text-sm text-mocha text-center max-w-md min-h-[2.5rem] flex items-center justify-center px-2">
               均勻浸濕咖啡粉層，釋放二氧化碳，建立風味基底。
             </p>
 
@@ -248,7 +251,7 @@
           <h3 class="font-bold text-base text-espresso">注水步驟時間軸</h3>
           <span id="total-duration-label" class="text-xs font-medium text-mocha">總時間約 03:30</span>
         </div>
-        <div id="steps-timeline" class="space-y-2.5"></div>
+        <div id="steps-timeline" data-no-gloss class="space-y-2.5"></div>
       </div>
 
       <!-- Pour-Over Fundamentals & Technique Guide -->
@@ -973,9 +976,29 @@
     </div>
   </div>
 
+<!-- Glossary Modal -->
+  <div id="glossary-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-labelledby="gl-title" class="bg-white w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl border border-warmborder shadow-2xl animate-fade">
+      <div class="px-5 py-4 border-b border-warmborder space-y-3 flex-shrink-0">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="gl-title" class="font-bold text-lg text-espresso">名詞辭典</h3>
+          <button id="gl-close" type="button" class="w-8 h-8 rounded-xl bg-linen hover:bg-warmborder text-espresso font-bold flex items-center justify-center flex-shrink-0 transition" aria-label="關閉視窗">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <input id="gl-search" type="search" placeholder="搜尋名詞，例如 RoR、悶蒸" class="w-full px-3 py-2 rounded-xl border border-warmborder bg-oat text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/40" />
+      </div>
+      <div id="gl-list" class="p-5 space-y-5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Glossary popover -->
+  <div id="gloss-pop" role="tooltip" class="hidden fixed z-[70] bg-white border border-warmborder rounded-xl shadow-xl p-3.5 text-xs" style="width:min(320px, calc(100vw - 24px))"></div>
+
   <!-- Footer -->
 <footer class="border-t border-warmborder bg-linen/70 py-5 text-center text-xs text-mocha px-4">
   Kaffee Lab｜咖啡因研究所 v4.0 · 個人日誌儲存於本機瀏覽器 (支援 JSON 匯出備份) ·
+  <button id="btn-glossary" type="button" class="underline text-sienna hover:text-espresso font-semibold">名詞辭典</button> ·
   <button id="btn-sources" type="button" class="underline text-sienna hover:text-espresso font-semibold">資料來源與使用說明</button>
 </footer>
 
@@ -986,6 +1009,8 @@
   <script src="js/data/roasting.js"></script>
   <script src="js/data/espresso.js"></script>
   <script src="js/data/cupping.js"></script>
+  <script src="js/data/glossary.js"></script>
+  <script src="js/data/novice.js"></script>
   <script src="js/core.js"></script>
   <script src="js/navigation.js"></script>
   <script src="js/search.js"></script>
@@ -996,6 +1021,8 @@
   <script src="js/roasting.js"></script>
   <script src="js/espresso.js"></script>
   <script src="js/cupping.js"></script>
+  <script src="js/novice.js"></script>
+  <script src="js/glossary.js"></script>
   <script src="js/sources.js"></script>
   <script src="js/app.js"></script>
 </body>

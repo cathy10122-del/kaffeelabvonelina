@@ -96,6 +96,14 @@
           },
         });
       });
+      GLOSSARY.forEach((g) => {
+        items.push({
+          cat: '名詞辭典',
+          title: `${g.term} (${g.en})`,
+          sub: g.desc,
+          action: () => openGlossaryModal(g.id),
+        });
+      });
       return items;
     }
 

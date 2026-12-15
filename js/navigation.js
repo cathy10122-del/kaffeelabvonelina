@@ -21,4 +21,5 @@
         }, 60);
       }
       refreshIcons();
+      if (typeof scheduleGlossary === 'function') scheduleGlossary();
     }

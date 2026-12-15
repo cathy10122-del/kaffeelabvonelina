@@ -63,3 +63,25 @@
       font-size: 12px;
       color: #2C1E1A;
     }
+
+    /* Glossary inline terms (名詞辭典) */
+    .gloss-term {
+      display: inline;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      text-align: inherit;
+      cursor: help;
+      text-decoration: underline dotted;
+      text-decoration-color: #C67D43;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+    .gloss-term:hover,
+    .gloss-term:focus-visible {
+      color: #8C4A27;
+      outline: none;
+    }

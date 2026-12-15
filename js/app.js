@@ -221,6 +221,8 @@
           closeSearchModal();
           closeImportModal();
           closeSourcesModal();
+          closeGlossaryModal();
+          hideGlossPop();
         }
       });
     }
@@ -239,6 +241,8 @@
       renderRoasting();
       renderEspresso();
       renderCupping();
+      initNovice();
+      initGlossary();
       refreshIcons();
     });
 
