@@ -43,14 +43,15 @@
           <p class="text-xs sm:text-sm text-mocha leading-relaxed">${r.desc}</p>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div class="rounded-xl bg-oat p-3 border border-warmborder">
-              <span class="text-mocha block">下豆溫度參考</span>
+              <span class="text-mocha block">下豆豆溫（參考範圍）</span>
               <strong class="text-espresso text-sm">${r.temp}</strong>
             </div>
             <div class="rounded-xl bg-oat p-3 border border-warmborder">
-              <span class="text-mocha block">建議手沖水溫</span>
+              <span class="text-mocha block">手沖水溫（經驗建議）</span>
               <strong class="text-sienna text-sm">${r.waterTemp}</strong>
             </div>
           </div>
+          <p class="text-[11px] text-mocha leading-relaxed">豆溫會因烘豆機與探針位置相差約 20°C，各家對烘焙度的分級也不一致。水溫是常見的經驗建議，不是 SCA 標準。右側長條圖是相對的示意分數，不是實驗室數據。</p>
         </div>
         <div class="md:col-span-6 flex flex-col justify-center space-y-2.5 bg-oat/50 p-4 rounded-2xl border border-warmborder/80">
           ${barRow('酸度', r.bars.acid)}
@@ -145,7 +146,7 @@
             </div>
             <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
               <div class="font-bold text-sm text-espresso">DTR 發展時間比 (Development Time Ratio)</div>
-              <p class="text-mocha leading-relaxed">公式：<code>一爆到下豆時間 ÷ 總烘焙時間</code>。淺焙手沖常落在 <strong>12%–18%</strong>（保留花果酸質）；中焙與義式常落在 <strong>18%–24%</strong>（建立焦糖甜感與厚實度）。</p>
+              <p class="text-mocha leading-relaxed">公式：<code>一爆到下豆時間 ÷ 總烘焙時間</code>。Scott Rao 常被引用的建議是 <strong>20%–25%</strong>，但也有不少烘豆師做得更低（部分淺焙低於 15%），沒有單一標準。另外，各家對「發展期」從哪裡開始算的定義不同，比較數字前要先確認。</p>
             </div>
             <div class="rounded-xl bg-oat p-4 border border-warmborder space-y-2">
               <div class="font-bold text-sm text-espresso">火力與風門的黃金協作</div>
