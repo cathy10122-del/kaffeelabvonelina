@@ -1,5 +1,5 @@
     /* =========================================================================
-       TAB 4: GREEN BEANS (FREE OPENSTREETMAP LEAFLET MAP, 8 PROCESSES, 15 VARIETIES)
+       TAB 4: GREEN BEANS (FREE OPENSTREETMAP LEAFLET MAP, 8 PROCESSES, 14 VARIETIES)
     ========================================================================= */
     function initCoffeeMap() {
       if (coffeeMap || typeof L === 'undefined') return;
@@ -250,7 +250,7 @@
           </div>`;
       }).join('');
 
-      // Varieties (15)
+      // Varieties (14)
       document.getElementById('varieties-grid').innerHTML = VARIETIES.map((v) => `
         <div class="bg-white rounded-2xl p-4 border border-warmborder shadow-sm space-y-2">
           <div class="flex items-start justify-between gap-2">
