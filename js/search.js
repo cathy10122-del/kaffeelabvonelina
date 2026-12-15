@@ -70,6 +70,7 @@
           sub: `${m.ratio} · ${m.time} · ${m.flavor}`,
           action: () => {
             switchTab('gear');
+            openFold('gear-other', true);
             renderGear();
           },
         });

@@ -89,6 +89,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (act === 'fix') {
         state.poGuideSub = 'fix';
+        openFold('po-guide', false);
         renderPoGuide();
         const target = document.getElementById('po-guide-content');
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });

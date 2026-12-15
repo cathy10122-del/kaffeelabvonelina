@@ -13,9 +13,7 @@
       });
 
       // Main Tabs
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      initTabNav();
 
       // Pour-over controls
       document.getElementById('dose-minus').addEventListener('click', () => {
@@ -241,6 +239,7 @@
       renderRoasting();
       renderEspresso();
       renderCupping();
+      initFolds();
       initNovice();
       initGlossary();
       refreshIcons();

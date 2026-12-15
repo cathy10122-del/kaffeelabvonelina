@@ -7,7 +7,7 @@
       GLOSSARY_MAP[g.id] = g;
       g.match.forEach((m) => { GLOSS_ALIAS_TO_ID[m] = g.id; });
     });
-    const GLOSS_SKIP = 'button,a,input,select,textarea,option,script,style,svg,label,.gloss-term,[data-no-gloss],.leaflet-container';
+    const GLOSS_SKIP = 'button,a,input,select,textarea,option,script,style,svg,label,.gloss-term,[data-no-gloss],.leaflet-container,.fold-head,.fold-body.hidden';
     const GLOSS_RE = (() => {
       const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const aliases = Object.keys(GLOSS_ALIAS_TO_ID).sort((a, b) => b.length - a.length).map(esc);

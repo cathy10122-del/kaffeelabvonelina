@@ -85,3 +85,9 @@
       color: #8C4A27;
       outline: none;
     }
+
+/* 進階內容收合區塊 */
+.fold-head:focus-visible { outline: 2px solid #C67D43; outline-offset: 4px; border-radius: 12px; }
+.fold-head:hover .fold-chip { background-color: #EAD7C0; }
+.fold-chev, .group-chev { transition: transform 0.2s ease; }
+[data-fold].fold-open .fold-chev { transform: rotate(180deg); }
